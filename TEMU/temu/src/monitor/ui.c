@@ -1,5 +1,7 @@
 #include "monitor.h"
 #include "temu.h"
+#include "watchpoint.h"
+#include "expr.h"
 
 #include <stdlib.h>
 #include <readline/readline.h>
@@ -36,6 +38,74 @@ static int cmd_q(char *args) {
 	return -1;
 }
 
+static int cmd_si(char *args) {
+	int step;
+	if (args == NULL) step = 1;
+	else sscanf(args, "%d", &step);
+	cpu_exec(step);
+	return 0;
+}
+
+static int cmd_info(char *args) {
+	if (args[0] == 'r') {
+		display_reg();
+	}
+	else list_watchpoint();
+	return 0;
+}
+
+static int cmd_p(char *args) {
+	bool success;
+
+	if(args) {
+		uint32_t r = expr(args, &success);
+		if(success) { printf("0x%08x(%d)\n", r, r); }
+		else { printf("Expression is wrong\n"); }
+	}
+	return 0;
+}
+
+static int cmd_x(char *args) {
+	char *arg = strtok(NULL, " ");
+	int n;
+	uint32_t addr;
+	int i;
+
+	if(arg != NULL) {
+		sscanf(arg, "%d", &n);
+		bool success;
+		addr = expr(arg + strlen(arg) + 1, &success);
+		if(success) { 
+			for(i = 0; i < n; i++,addr += 4) {
+				printf("0x%08x ", mem_read(addr, 4));
+			}
+			printf("\n");
+		}
+		else { printf("Expression is wrong\n"); }
+
+	}
+	return 0;
+}
+
+static int cmd_w(char *args) {
+	if(args) {
+		int NO = set_watchpoint(args);
+		if(NO != -1) { printf("Set watchpoint #%d\n", NO); }
+		else { printf("Expression is wrong\n"); }
+	}
+	return 0;
+}
+
+static int cmd_d(char *args) {
+	int NO;
+	sscanf(args, "%d", &NO);
+	if(!delete_watchpoint(NO)) {
+		printf("Watchpoint #%d does not exist\n", NO);
+	}
+
+	return 0;
+}
+
 static int cmd_help(char *args);
 
 static struct {
@@ -45,7 +115,13 @@ static struct {
 } cmd_table [] = {
 	{ "help", "Display informations about all supported commands", cmd_help },
 	{ "c", "Continue the execution of the program", cmd_c },
-	{ "q", "Exit TEMU", cmd_q }
+	{ "q", "Exit TEMU", cmd_q },
+	{ "si", "Single step execution", cmd_si },
+	{ "info", "info r - Print register values; info w - Show watch point state", cmd_info },
+	{ "x", "Scan memory", cmd_x },
+	{ "p", "Expression evaluation", cmd_p},
+	{ "w", "Set watchpoint", cmd_w },
+	{ "d", "Delete watchpoint", cmd_d }
 
 	/* TODO: Add more commands */
 

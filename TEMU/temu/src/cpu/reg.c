@@ -3,7 +3,7 @@
 
 CPU_state cpu;
 
-const char *regfile[] = {"$zero", "ra", "$tp", "$sp", "a0", "$a1", "$a2", "$a3", "$a4", "$a5", "$a6", "$a7", "$t0", "$t1", "$t2", "$t3", "$t4", "$t5", "$t6", "$t7", "$t8", "$x", "$fp", "$s0", "$s1", "$s2", "$s3", "$s4", "$s5", "$s6", "$s7", "$s8"};
+const char *regfile[] = {"$zero", "$ra", "$tp", "$sp", "$a0", "$a1", "$a2", "$a3", "$a4", "$a5", "$a6", "$a7", "$t0", "$t1", "$t2", "$t3", "$t4", "$t5", "$t6", "$t7", "$t8", "$x", "$fp", "$s0", "$s1", "$s2", "$s3", "$s4", "$s5", "$s6", "$s7", "$s8"};
 
 void display_reg() {
         int i;
@@ -12,5 +12,24 @@ void display_reg() {
         }
 
         printf("%s\t\t0x%08x\t\t%d\n", "$pc", cpu.pc, cpu.pc);
+}
+
+/* TODO: Get the value of register */
+uint32_t get_reg_val(const char *s, bool *success) {
+        int i;
+        *success = true;
+
+        for(i = 0; i < 32; i++) {
+                if(strcmp(regfile[i], s) == 0) {
+                        return cpu.gpr[check_reg_index(i)]._32;
+                }
+        }
+
+        if(strcmp("$pc", s) == 0) {
+                return cpu.pc;
+        }
+
+        *success = false;
+        return 0;
 }
 

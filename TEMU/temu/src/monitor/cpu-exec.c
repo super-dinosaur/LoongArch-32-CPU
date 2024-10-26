@@ -1,5 +1,6 @@
 #include "monitor.h"
 #include "helper.h"
+#include "watchpoint.h"
 
 /* The assembly code of instructions executed is only output to the screen
  * when the number of instructions executed is less than this value.
@@ -25,7 +26,8 @@ void print_bin_instr(uint32_t pc) {
 }
 
 /* Simulate how the MiniMIPS32 CPU works. */
-void cpu_exec(volatile uint32_t n) {
+void 
+cpu_exec(volatile uint32_t n) {
 	
 	uint32_t pc;
 	if(temu_state == END) {
@@ -66,7 +68,13 @@ void cpu_exec(volatile uint32_t n) {
 #endif
 
 		/* TODO: check watchpoints here. */
-
+		WP *wp = scan_watchpoint();
+		if(wp != NULL) {
+			printf("Hint watchpoint %d at address 0x%08x, expr = %s\n", wp->NO, cpu.pc - 4, wp->expr);
+			printf("old value = %#08x\nnew value = %#08x\n", wp->old_val, wp->new_val);
+			wp->old_val = wp->new_val;
+			return;
+		}
 
 		if(temu_state != RUNNING) { return; }
 	}
