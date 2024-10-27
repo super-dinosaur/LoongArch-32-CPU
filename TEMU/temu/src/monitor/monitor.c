@@ -9,10 +9,12 @@ void init_wp_pool();
 void init_ddr3();
 
 FILE *log_fp = NULL;
-
+FILE* trace_fp = NULL;
 static void init_log() {
 	log_fp = fopen("log.txt", "w");
 	Assert(log_fp, "Can not open 'log.txt'");
+	trace_fp = fopen("trace.txt", "w");
+	Assert(trace_fp, "Can not open 'trace.txt'");
 }
 
 static void welcome() {

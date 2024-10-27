@@ -3,7 +3,7 @@
 
 typedef void (*op_fun)(uint32_t);
 static make_helper(_2byte_esc);
-
+static make_helper(_group2_2R);
 Operands ops_decoded;
 uint32_t instr;
 
@@ -66,11 +66,11 @@ make_group(_group1_3R,
 	inv, inv, inv, inv,  /* 0x14  */
 	inv, inv, inv, inv,  /* 0x18  */
 	inv, inv, inv, inv,  /* 0x1c  */
-	inv, inv, inv, inv,  /* 0x20  */
+	add_w, inv, inv, inv,  /* 0x20  */
         inv, inv, inv, inv,  /* 0x24  */
-        inv, inv, or, inv,   /* 0x28  */
+        inv, inv, or, xor,   /* 0x28  */
         inv, inv, inv, inv,  /* 0x2c  */
-        inv, inv, inv, inv,  /* 0x30  */
+        sraw, inv, inv, inv,  /* 0x30  */
         inv, inv, inv, inv,  /* 0x34  */
         inv, inv, inv, inv,  /* 0x38  */
         inv, inv, inv, inv,  /* 0x3c  */
@@ -96,12 +96,12 @@ make_group(_group1_3R,
 
 op_fun opcode_table [64] = {
 /* 0x00 */	_2byte_esc, inv, inv, inv,
-/* 0x04 */	inv, lu12i_w, inv, inv,
-/* 0x08 */	inv, inv, inv, inv,
+/* 0x04 */	inv, lu12i_w, inv, pcaddu12i,
+/* 0x08 */	inv, inv, _group2_2R, inv,
 /* 0x0c */	inv, inv, inv, inv,
 /* 0x10 */	inv, inv, inv, inv,
-/* 0x14 */	inv, inv, inv, inv,
-/* 0x18 */	inv, inv, inv, inv,
+/* 0x14 */	inv, inv, beq, bne,
+/* 0x18 */	inv, inv, inv, bgeu,
 /* 0x1c */	inv, inv, inv, inv,
 /* 0x20 */	temu_trap, inv, inv, inv,
 /* 0x24 */	inv, inv, inv, inv,
@@ -112,12 +112,15 @@ op_fun opcode_table [64] = {
 /* 0x38 */	inv, inv, inv, inv,
 /* 0x3c */	inv, inv, inv, inv
 };
-
+op_fun group2_2R[8] = {
+	ldb, inv, ldw, inv,  /* 0x00  */ 
+	stb, inv, stw, inv
+};		
 op_fun _2byte_opcode_table [16] = {
 /* 0x00 */	_group1_3R, inv, inv, inv, 
 /* 0x04 */	inv, inv, inv, inv, 
-/* 0x08 */	inv, inv, inv, inv, 
-/* 0x0c */	inv, inv, ori, inv
+/* 0x08 */	slti, inv, addiw, inv, 
+/* 0x0c */	inv, andi, ori, inv
 };
 
 
@@ -130,4 +133,9 @@ make_helper(exec) {
 static make_helper(_2byte_esc) {
 	ops_decoded.opcode2 = ((instr << 6) & 0xF0000000) >> 28;
 	_2byte_opcode_table[ops_decoded.opcode2](pc); 
+}
+static make_helper(_group2_2R) {
+
+	ops_decoded.opcode2 = ((instr << 6) & 0xF0000000) >> 28;
+	group2_2R[ops_decoded.opcode2](pc); 
 }

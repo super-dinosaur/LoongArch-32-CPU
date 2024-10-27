@@ -5,6 +5,7 @@
 #include <assert.h>
 
 extern FILE* log_fp;
+extern FILE* trace_fp;
 
 #ifdef LOG_FILE
 #	define Log_write(format, ...) fprintf(log_fp, format, ## __VA_ARGS__), fflush(log_fp)
@@ -12,6 +13,11 @@ extern FILE* log_fp;
 #	define Log_write(format, ...)
 #endif
 
+#ifdef Trace_FILE
+#	define Trace_write(format, ...) fprintf(trace_fp, format, ## __VA_ARGS__), fflush(trace_fp)
+#else
+#	define Trace_write(format, ...)
+#endif
 #define Log(format, ...) \
 	do { \
 		fprintf(stdout, "\33[1;34m[%s,%d,%s] " format "\33[0m\n", \

@@ -15,7 +15,7 @@ void exec(uint32_t);
 
 char assembly[80];
 char asm_buf[128];
-
+char golden_trace[128];
 void print_bin_instr(uint32_t pc) {
 	int i;
 	int l = sprintf(asm_buf, "%8x:   ", pc);
@@ -57,6 +57,12 @@ cpu_exec(volatile uint32_t n) {
 		exec(pc);
 
 		cpu.pc += 4;
+
+#ifdef DEBUG
+		char buf[32] = { 0 };
+		sprintf(buf, "bfc%.8x: ", pc_temp);
+		Trace_write("%s %s\n", buf, golden_trace);
+#endif
 
 #ifdef DEBUG
 		print_bin_instr(pc_temp);
