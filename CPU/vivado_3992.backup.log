@@ -1,0 +1,20 @@
+#-----------------------------------------------------------
+# Vivado v2019.2 (64-bit)
+# SW Build 2708876 on Wed Nov  6 21:40:23 MST 2019
+# IP Build 2700528 on Thu Nov  7 00:09:20 MST 2019
+# Start of session at: Tue Oct 31 22:02:59 2023
+# Process ID: 3992
+# Current directory: D:/vivado_project/jizu_proj_second/loongarch-lite-master/CPU
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent1436 D:\vivado_project\jizu_proj_second\loongarch-lite-master\CPU\MiniMIPS32.xpr
+# Log file: D:/vivado_project/jizu_proj_second/loongarch-lite-master/CPU/vivado.log
+# Journal file: D:/vivado_project/jizu_proj_second/loongarch-lite-master/CPU\vivado.jou
+#-----------------------------------------------------------
+sstart_guioopen_project D:/vivado_project/jizu_proj_second/loongarch-lite-master/CPU/MiniMIPS32.xprINFO: [Project 1-313] Project file moved from 'G:/大三上/计算机体系结构/实验2/minimip32-lite-master/CPU' since last save.
+SScanning sources...FFinished scanning sourcesIINFO: [IP_Flow 19-234] Refreshing IP repositories
+INFO: [IP_Flow 19-1704] No user IP repositories specifiedIINFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'D:/vivado/Vivado_2019.2/Vivado/2019.2/data/ip'.WARNING: [IP_Flow 19-2162] IP 'inst_rom' is locked:
+* Current project part 'xc7a35tftg256-1' and the part 'xc7k325tffg900-2' used to customize the IP 'inst_rom' do not match.
+WWARNING: [IP_Flow 19-2162] IP 'clkdiv' is locked:
+* Current project part 'xc7a35tftg256-1' and the part 'xc7k325tffg900-2' used to customize the IP 'clkdiv' do not match.open_project: Time (s): cpu = 00:00:10 ; elapsed = 00:00:08 . Memory (MB): peak = 722.703 ; gain = 106.727
+update_compile_order -fileset sources_1
+exit
+INFO: [Common 17-206] Exiting Vivado at Tue Oct 31 22:07:31 2023...

@@ -1,0 +1,21 @@
+       0:   15 00 80 04         lu12i.w	$a0,	0x80400
+       4:   03 84 00 05         ori	$a1,	$zero,	0x100
+       8:   03 83 fc 0c         ori	$t0,	$zero,	0x0ff
+       c:   00 15 30 b7         or	$s0,	$a1,	$t0
+      10:   03 47 fc 18         andi	$s1,	$zero,	0x1ff
+      14:   03 4b fc 19         andi	$s2,	$zero,	0x2ff
+      18:   00 10 01 98         add.w	$s1,	$t0,	$zero
+      1c:   00 18 14 9a         sraw	$s3,	$a0,	$a1
+      20:   00 15 b0 b9         xor	$s2,	$a1,	$t0
+      24:   00 18 14 9a         sraw	$s3,	$a0,	$a1
+      28:   03 47 fc 18         andi	$s1,	$zero,	0x1ff
+      2c:   03 4b fc 19         andi	$s2,	$zero,	0x2ff
+      30:   02 93 fd 9b         addiw	$s4,	$t0,	0x4ff
+      34:   03 4f fc 0c         andi	$t0,	$zero,	0x3ff
+      38:   02 00 1c ac         slti	$t0,	$a1,	0x007
+      3c:   1c 00 00 26         pcaddu12i	$a2,	0x0001
+      40:   28 80 01 8d         ldw	$t1,	$t0,	0x000
+      44:   28 00 05 8d         ldb	$t1,	$t0,	0x001
+      48:   29 80 09 8d         stw	$t1,	$t0,	0x002
+      4c:   29 00 0d 8d         stb	$t1,	$t0,	0x003
+      50:   80 00 00 00         stb	$t1,	$t0,	0x003

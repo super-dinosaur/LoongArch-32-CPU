@@ -1,0 +1,16 @@
+onbreak {quit -f}
+onerror {quit -f}
+
+vsim -t 1ps -lib xil_defaultlib inst_rom_2_opt
+
+do {wave.do}
+
+view wave
+view structure
+view signals
+
+do {inst_rom_2.udo}
+
+run -all
+
+quit -force

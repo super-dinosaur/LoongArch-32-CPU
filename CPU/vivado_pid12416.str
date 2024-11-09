@@ -1,0 +1,151 @@
+/*
+
+Xilinx Vivado v2019.2 (64-bit) [Major: 2019, Minor: 2]
+SW Build: 2708876 on Wed Nov  6 21:40:23 MST 2019
+IP Build: 2700528 on Thu Nov  7 00:09:20 MST 2019
+
+Process ID (PID): 12416
+License: Customer
+
+Current time: 	Mon Dec 18 23:11:29 CST 2023
+Time zone: 	China Standard Time (Asia/Shanghai)
+
+OS: Windows 10
+OS Version: 10.0
+OS Architecture: amd64
+Available processors (cores): 8
+
+Screen size: 2560x1600
+Screen resolution (DPI): 200
+Available screens: 1
+Available disk space: 57 GB
+Default font: family=Dialog,name=Dialog,style=plain,size=24
+
+Java version: 	9.0.4 64-bit
+Java home: 	D:/Vivado/Vivado/2019.2/tps/win64/jre9.0.4
+Java executable location: 	D:/Vivado/Vivado/2019.2/tps/win64/jre9.0.4/bin/java.exe
+Java initial memory (-Xms): 	128 MB
+Java maximum memory (-Xmx):	 3 GB
+
+
+User name: 	wjr
+User home directory: C:/Users/Œ‚º—Ó£
+User working directory: C:/Users/Œ‚º—Ó£/Desktop/loongarch-lite-master1123/loongarch-lite-master/CPU
+User country: 	CN
+User language: 	zh
+User locale: 	zh_CN
+
+RDI_BASEROOT: D:/Vivado/Vivado
+HDI_APPROOT: D:/Vivado/Vivado/2019.2
+RDI_DATADIR: D:/Vivado/Vivado/2019.2/data
+RDI_BINDIR: D:/Vivado/Vivado/2019.2/bin
+
+Vivado preferences file location: C:/Users/Œ‚º—Ó£/AppData/Roaming/Xilinx/Vivado/2019.2/vivado.xml
+Vivado preferences directory: C:/Users/Œ‚º—Ó£/AppData/Roaming/Xilinx/Vivado/2019.2/
+Vivado layouts directory: C:/Users/Œ‚º—Ó£/AppData/Roaming/Xilinx/Vivado/2019.2/layouts
+PlanAhead jar file location: 	D:/Vivado/Vivado/2019.2/lib/classes/planAhead.jar
+Vivado log file location: 	C:/Users/Œ‚º—Ó£/Desktop/loongarch-lite-master1123/loongarch-lite-master/CPU/vivado.log
+Vivado journal file location: 	C:/Users/Œ‚º—Ó£/Desktop/loongarch-lite-master1123/loongarch-lite-master/CPU/vivado.jou
+Engine tmp dir: 	C:/Users/Œ‚º—Ó£/Desktop/loongarch-lite-master1123/loongarch-lite-master/CPU/.Xil/Vivado-12416-WJR-Desktop
+
+Xilinx Environment Variables
+----------------------------
+XILINX: D:/Vivado/Vivado/2019.2/ids_lite/ISE
+XILINX_DSP: D:/Vivado/Vivado/2019.2/ids_lite/ISE
+XILINX_PLANAHEAD: D:/Vivado/Vivado/2019.2
+XILINX_VIVADO: D:/Vivado/Vivado/2019.2
+XILINX_VIVADO_HLS: D:/Vivado/Vivado/2019.2
+
+
+GUI allocated memory:	154 MB
+GUI max memory:		3,072 MB
+Engine allocated memory: 703 MB
+
+Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
+
+*/
+
+// TclEventType: START_GUI
+// TclEventType: PROJECT_OPEN_DIALOG
+// Tcl Message: start_gui 
+// TclEventType: PROJECT_OPEN_DIALOG
+// bB (cr):  Open Project : addNotify
+// Opening Vivado Project: C:\Users\Œ‚º—Ó£\Desktop\loongarch-lite-master1123\loongarch-lite-master\CPU\MiniMIPS32.xpr. Version: Vivado v2019.2 
+// TclEventType: DEBUG_PROBE_SET_CHANGE
+// Tcl Message: open_project C:/Users/Œ‚º—Ó£/Desktop/loongarch-lite-master1123/loongarch-lite-master/CPU/MiniMIPS32.xpr 
+// TclEventType: MSGMGR_MOVEMSG
+// TclEventType: FILE_SET_NEW
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_COMPLETED
+// TclEventType: RUN_STATUS_CHANGE
+// TclEventType: RUN_CURRENT
+// TclEventType: PROJECT_DASHBOARD_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: PROJECT_DASHBOARD_GADGET_NEW
+// TclEventType: PROJECT_DASHBOARD_GADGET_CHANGE
+// TclEventType: IP_LOCK_CHANGE
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: IP_LOCK_CHANGE
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: IP_LOCK_CHANGE
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: IP_LOCK_CHANGE
+// TclEventType: FILE_SET_CHANGE
+// TclEventType: PROJECT_NEW
+// [GUI Memory]: 83 MB (+84340kb) [00:00:10]
+// [Engine Memory]: 761 MB (+646261kb) [00:00:10]
+// [GUI Memory]: 89 MB (+1924kb) [00:00:10]
+// [GUI Memory]: 97 MB (+3525kb) [00:00:12]
+// [GUI Memory]: 114 MB (+13256kb) [00:00:12]
+// [Engine Memory]: 801 MB (+2193kb) [00:00:12]
+// [GUI Memory]: 135 MB (+15488kb) [00:00:13]
+// WARNING: HEventQueue.dispatchEvent() is taking  4146 ms.
+// Tcl Message: open_project C:/Users/Œ‚º—Ó£/Desktop/loongarch-lite-master1123/loongarch-lite-master/CPU/MiniMIPS32.xpr 
+// Tcl Message: INFO: [Project 1-313] Project file moved from 'G:/experiment2/loongarch-lite-master/CPU' since last save. 
+// Tcl Message: Scanning sources... Finished scanning sources 
+// Tcl Message: INFO: [IP_Flow 19-234] Refreshing IP repositories INFO: [IP_Flow 19-1704] No user IP repositories specified INFO: [IP_Flow 19-2313] Loaded Vivado IP repository 'D:/Vivado/Vivado/2019.2/data/ip'. 
+// HMemoryUtils.trashcanNow. Engine heap size: 834 MB. GUI used memory: 68 MB. Current time: 12/18/23, 11:11:35 PM CST
+// [Engine Memory]: 841 MB (+14kb) [00:00:14]
+// Tcl Message: open_project: Time (s): cpu = 00:00:09 ; elapsed = 00:00:08 . Memory (MB): peak = 846.840 ; gain = 197.152 
+// Project name: MiniMIPS32; location: C:/Users/Œ‚º—Ó£/Desktop/loongarch-lite-master1123/loongarch-lite-master/CPU; part: xc7a35tftg256-1
+// [Engine Memory]: 886 MB (+3368kb) [00:00:15]
+dismissDialog("Open Project"); // bB (cr)
+// a (cr): Critical Messages: addNotify
+dismissDialog("Critical Messages"); // a (cr)
+selectTab(PAResourceEtoH.FileSetView_TABBED_PANE, (HResource) null, "IP Sources", 1); // i (N, cr)
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, IP, inst_rom_2]", 6, true); // B (F, cr) - Node
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, IP, inst_rom_2, inst_rom_2.dcp]", 11, false, false, false, false, false, true); // B (F, cr) - Double Click
+// Run Command: PAResourceCommand.PACommandNames_RECUSTOMIZE_CORE
+// TclEventType: LOAD_FEATURE
+// r (cr): Re-customize IP: addNotify
+// [Engine Memory]: 947 MB (+16673kb) [00:00:33]
+// WARNING: HEventQueue.dispatchEvent() is taking  1036 ms.
+selectTree(PAResourceEtoH.FileSetPanel_FILE_SET_PANEL_TREE, "[root, IP, inst_rom_2, inst_rom_2.dcp]", 11, false); // B (F, cr)
+// HMemoryUtils.trashcanNow. Engine heap size: 947 MB. GUI used memory: 75 MB. Current time: 12/18/23, 11:11:56 PM CST
+selectTab(PAResourceEtoH.HACGCTabbedPane_TABBED_PANE, (HResource) null, "Other Options", 2); // bh (E, r)
+selectButton(PAResourceEtoH.HACGCCoeFileWidget_BROWSE, "Browse"); // a (E, r)
+setFileChooser("C:/Users/Œ‚º—Ó£/Desktop/loongarch-lite-master1123/loongarch-lite-master/CPU/and_inst.coe");
+// Elapsed time: 20 seconds
+selectButton(PAResourceEtoH.HACGCCoeFileWidget_BROWSE, "Browse"); // a (E, r)
+dismissFileChooser();
+// HMemoryUtils.trashcanNow. Engine heap size: 973 MB. GUI used memory: 78 MB. Current time: 12/18/23, 11:12:31 PM CST
+closeMainWindow("MiniMIPS32 - [C:/Users/Œ‚º—Ó£/Desktop/loongarch-lite-master1123/loongarch-lite-master/CPU/MiniMIPS32.xpr] - Vivado 2019.2"); // cr
+// HOptionPane Warning: 'A background task is running. Please wait until it completes to exit Vivado. If you choose to abort background task and exit immediately, you will lose all unsaved changes to project. (Background Task)'
