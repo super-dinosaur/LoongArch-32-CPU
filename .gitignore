@@ -1,0 +1,17 @@
+SoC/
+TEMU/
+*.coe
+.vscode
+
+# 例外：不忽略 CPU/MiniMIPS32.srcs/sources_1/new 目录及其内容
+/CPU/MiniMIPS32.cache/
+/CPU/MiniMIPS32.hw/
+/CPU/MiniMIPS32.ip_user_files/
+/CPU/MiniMIPS32.runs/
+/CPU/MiniMIPS32.sim/
+/CPU/MiniMIPS32.srcs/sim_1/
+/CPU/MiniMIPS32.srcs/sources_1/ip
+
+*.log
+*.jou
+*.xpr

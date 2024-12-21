@@ -184,9 +184,17 @@ module id_stage(
     assign ra2   =  rj;
     assign id_wa_o  = (jtsel2id == 1)? 5'b00000 :rd;
     
-
-    assign id_din_o = rd1;
-
+    //forward1用来判断是从哪传回来的信号，exe是01，mem是10，否则就是00                                        
+    wire [1:0] forward1 = (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == rd) ? 2'b01:
+                           (mem2id_wreg == `WRITE_ENABLE && mem2id_wa == rd) ? 2'b10 : 2'b00;
+    wire [1:0] forward2 = (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == rk) ? 2'b01:
+                           (mem2id_wreg == `WRITE_ENABLE && mem2id_wa == rk) ? 2'b10 : 2'b00;
+    wire [1:0] forward3 = (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == rj) ? 2'b01:
+                           (mem2id_wreg == `WRITE_ENABLE && mem2id_wa == rj) ? 2'b10 : 2'b00;
+    //assign id_din_o = rd1;//不支持定向前推的写法，定向前推需要根据forward判断是否需要定向前推
+    assign id_din_o = (forward1 == 2'b01 || forward2 == 2'b01) ? exe2id_wd :
+                      (forward1 == 2'b10 || forward2 == 2'b10) ? (id_mreg_o == 1 ? mem2id_wd2 : mem2id_wd1) :
+                      (forward1 == 2'b00 && forward2 == 2'b00) ? rd1 : `ZERO_WORD;
 
     //获得相关使能信号
     wire immsel1 = addi_w | andi | ori | slti | ldb | stb | ldw | stw;
@@ -203,11 +211,15 @@ module id_stage(
     
     // 获得源操作数1。如果shift信号有效，则源操作数1为移位位数；否则为从读通用寄存器堆端口1获得的数据
     assign id_src1_o = (immsel1) ? imm1_1 : id_din_o;
-
+//                       (forward1 == 2'b01 || forward2 == 2'b01) ? exe2id_wd : 
+//                       (forward1 == 2'b10 || forward2 == 2'b10) ? mem2id_wd :
+//                       (forward1 == 2'b00 && forward2 == 2'b00) ? rd1 : `ZERO_WORD;
         
     // 获得源操作数2。如果immsel信号有效，则源操作数1为立即数；否则为从读通用寄存器堆端口2获得的数据
-    assign id_src2_o = (immsel2 ) ? imm2_1; 
-
+    assign id_src2_o = (immsel2 ) ? imm2_1 : 
+                       (forward3 == 2'b01) ? exe2id_wd :
+                       (forward3 == 2'b10) ? (id_mreg_o == 1 ? mem2id_wd2 : mem2id_wd1) :
+                       (forward3 == 2'b00) ? rd2 : `ZERO_WORD;
     
     assign debug_id_src1_o = id_src1_o;
     assign debug_id_src2_o = id_src2_o;
@@ -221,5 +233,10 @@ module id_stage(
     assign jtsel = (beq) ? (id_src1_o == id_src2_o) :
                    (bne) ? (id_src1_o != id_src2_o) : 
                    (bgeu) ? (id_src1_o <=  id_src2_o):1'b0;
+    //流水线暂停               
+    assign stallreg_id = (((exe2id_wreg == `WRITE_ENABLE && exe2id_wa == ra1 ) || 
+                         (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == ra2 )) && (exe2id_mreg == `TRUE_V)) ? `STOP : 
+                         (((mem2id_wreg == `WRITE_ENABLE && mem2id_wa == ra1 ) || 
+                         (mem2id_wreg == `WRITE_ENABLE && mem2id_wa == ra2 )) && (mem2id_mreg == `TRUE_V)) ? `STOP : `NOSTOP;
 
 endmodule

@@ -224,9 +224,6 @@ module MiniMIPS32(
         .debug_wb_rf_wnum(debug_wb_rf_wnum),  
         .debug_wb_rf_wdata(debug_wb_rf_wdata)
     );
-    scu scu0(.cpu_rst_n(cpu_rst_n), 
-        .stallreg_id(stallreg_id),
-        .stall(stall)
-    );
+
 
 endmodule
