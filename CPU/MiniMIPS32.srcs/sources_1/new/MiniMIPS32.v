@@ -16,10 +16,10 @@ module MiniMIPS32(
     output wire [`INST_BUS     ] din,
     input  wire [`INST_BUS     ] dm,
     
-    output wire [`INST_ADDR_BUS]  debug_wb_pc,       // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    output wire                   debug_wb_rf_wen,   // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    output wire [`REG_ADDR_BUS  ] debug_wb_rf_wnum,  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    output wire [`WORD_BUS      ] debug_wb_rf_wdata,  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
+    output wire [`INST_ADDR_BUS]  debug_wb_pc,       // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    output wire                   debug_wb_rf_wen,   // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    output wire [`REG_ADDR_BUS  ] debug_wb_rf_wnum,  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    output wire [`WORD_BUS      ] debug_wb_rf_wdata,  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
     output wire [`INST_ADDR_BUS]  debug_id_src1_o,
     output wire [`INST_ADDR_BUS]  debug_id_src2_o,
     output wire [11:0]            debug_imm1,
@@ -28,17 +28,23 @@ module MiniMIPS32(
 
     wire [`WORD_BUS      ] pc;
 
-    // Á¬½ÓIF/IDÄ£¿éÓëÒëÂë½×¶ÎIDÄ£¿éµÄ±äÁ¿ 
+    // è¿æ¥IF/IDæ¨¡å—ä¸è¯‘ç é˜¶æ®µIDæ¨¡å—çš„å˜é‡ 
     wire [`WORD_BUS      ] id_pc_i;
     
-    // Á¬½ÓÒëÂë½×¶ÎIDÄ£¿éÓëÍ¨ÓÃ¼Ä´æÆ÷RegfileÄ£¿éµÄ±äÁ¿ 
-    /*id½×¶Î±äÁ¿*/
+    // è¿æ¥è¯‘ç é˜¶æ®µIDæ¨¡å—ä¸é€šç”¨å¯„å­˜å™¨Regfileæ¨¡å—çš„å˜é‡ 
+    /*idé˜¶æ®µå˜é‡*/
     //wire 				   re1;
     wire [`REG_ADDR_BUS  ] ra1;
     wire [`REG_BUS       ] rd1;
     //wire 				   re2;
     wire [`REG_ADDR_BUS  ] ra2;
     wire [`REG_BUS       ] rd2;
+    
+    //è·³è½¬
+    wire [`WORD_BUS      ] jump_addr;
+    wire                   jtsel;
+    wire                   jtsel2id;
+    wire                   jtsel2reg;
     
     
     wire [`ALUOP_BUS     ] id_aluop_o;
@@ -50,7 +56,7 @@ module MiniMIPS32(
     wire [`REG_ADDR_BUS  ] id_wa_o;
     wire [`REG_BUS 	     ]  id_din_o;//
     
-    /*exe½×¶Î±äÁ¿*/
+    /*exeé˜¶æ®µå˜é‡*/
     wire [`ALUOP_BUS     ] exe_aluop_i;
     wire [`ALUTYPE_BUS   ] exe_alutype_i;
     wire [`REG_BUS 	     ] exe_src1_i;
@@ -71,7 +77,7 @@ module MiniMIPS32(
     wire                   exe_mreg_o;//
     wire [`REG_BUS 	     ] exe_din_o;//
     
-    /*mem½×¶Î±äÁ¿*/
+    /*memé˜¶æ®µå˜é‡*/
     wire [`ALUOP_BUS     ] mem_aluop_i;
     wire 				   mem_wreg_i;
     wire [`REG_ADDR_BUS  ] mem_wa_i;
@@ -85,7 +91,7 @@ module MiniMIPS32(
     wire [`REG_BUS 	     ] mem_dreg_o;
     wire                   mem_mreg_o;
     wire [`BSEL_BUS      ] mem_dre_o;
-    /*wb½×¶Î±äÁ¿*/
+    /*wbé˜¶æ®µå˜é‡*/
     wire 				   wb_wreg_i;
     wire [`REG_ADDR_BUS  ] wb_wa_i;
     wire [`REG_BUS       ] wb_dreg_i;
@@ -97,30 +103,39 @@ module MiniMIPS32(
     wire [`REG_ADDR_BUS  ] wb_wa_o;
     wire [`REG_BUS       ] wb_wd_o;
     
-    wire [`INST_ADDR_BUS]  if_debug_wb_pc;       // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    wire [`INST_ADDR_BUS]  id_debug_wb_pc_i;       // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
+    //æµæ°´çº¿æš‚åœ
+    wire [`BSEL_BUS      ] stall ;
+    wire                   stallreg_id;
+    
+    wire [`INST_ADDR_BUS]  if_debug_wb_pc;       // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    wire [`INST_ADDR_BUS]  id_debug_wb_pc_i;       // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
 //    wire [`INST_ADDR_BUS]  debug_id_src1_o;
 //    wire [`INST_ADDR_BUS]  debug_id_src2_o;
-    wire [`INST_ADDR_BUS]  id_debug_wb_pc_o;       // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    wire [`INST_ADDR_BUS]  exe_debug_wb_pc_i;       // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    wire [`INST_ADDR_BUS]  exe_debug_wb_pc_o;       // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    wire [`INST_ADDR_BUS]  mem_debug_wb_pc_i;       // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    wire [`INST_ADDR_BUS]  mem_debug_wb_pc_o;       // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
-    wire [`INST_ADDR_BUS]   wb_debug_wb_pc_i;       // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
+    wire [`INST_ADDR_BUS]  id_debug_wb_pc_o;       // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    wire [`INST_ADDR_BUS]  exe_debug_wb_pc_i;       // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    wire [`INST_ADDR_BUS]  exe_debug_wb_pc_o;       // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    wire [`INST_ADDR_BUS]  mem_debug_wb_pc_i;       // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    wire [`INST_ADDR_BUS]  mem_debug_wb_pc_o;       // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    wire [`INST_ADDR_BUS]   wb_debug_wb_pc_i;       // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
     
     if_stage if_stage0(.cpu_clk_50M(cpu_clk_50M), .cpu_rst_n(cpu_rst_n),
-        .pc(pc), .ice(ice), .iaddr(iaddr), .debug_wb_pc(if_debug_wb_pc));
+        .pc(pc), .ice(ice), .iaddr(iaddr), .debug_wb_pc(if_debug_wb_pc),
+        .jump_addr(jump_addr),.jtsel(jtsel), .jtsel2id(jtsel2reg),.stall(stall)
+        );
     
-    ifid_reg ifid_reg0(.cpu_clk_50M(cpu_clk_50M), .cpu_rst_n(cpu_rst_n),
-        .if_pc(pc), .if_debug_wb_pc(if_debug_wb_pc), .id_pc(id_pc_i),.id_debug_wb_pc(id_debug_wb_pc_i)
+    ifid_reg ifid_reg0(.cpu_clk_50M(cpu_clk_50M), .cpu_rst_n(cpu_rst_n),.jtsel2reg(jtsel2reg),.jtsel2id(jtsel2id),
+        .if_pc(pc), .if_debug_wb_pc(if_debug_wb_pc), .id_pc(id_pc_i),.id_debug_wb_pc(id_debug_wb_pc_i),.stall(stall)
     );
 
     id_stage id_stage0(.id_pc_i(id_pc_i), 
         .id_inst_i(inst),
         .id_debug_wb_pc(id_debug_wb_pc_i),
+        .jtsel2id(jtsel2id),
         .rd1(rd1), .rd2(rd2),
         //.rreg1(re1), .rreg2(re2),
-        //ÉÏÃæÊÇinput£¬ÏÂÃæÈ«ÊÇoutput 	  
+        .exe2id_wreg(exe_wreg_o),.exe2id_wa(exe_wa_o),.exe2id_wd(exe_wd_o),//å®šå‘å‰æ¨
+        .mem2id_wreg(mem_wreg_o),.mem2id_wa(mem_wa_o),.mem2id_wd1(mem_dreg_o),.mem2id_wd2(dm),//å®šå‘å‰æ¨
+        //ä¸Šé¢æ˜¯inputï¼Œä¸‹é¢å…¨æ˜¯output 	  
         .ra1(ra1), .ra2(ra2), 
         .id_aluop_o(id_aluop_o), .id_alutype_o(id_alutype_o),
         .id_src1_o(id_src1_o), .id_src2_o(id_src2_o),
@@ -130,7 +145,10 @@ module MiniMIPS32(
         .debug_id_src2_o(debug_id_src2_o),
         .debug_wb_pc(id_debug_wb_pc_o),
         .debug_imm1(debug_imm1),
-        .debug_imm2(debug_imm2)
+        .debug_imm2(debug_imm2),
+        .jump_addr(jump_addr), .jtsel(jtsel),  //è½¬ç§»
+        .exe2id_mreg(exe_mreg_o), .mem2id_mreg(mem_mreg_o),//æµæ°´çº¿æš‚åœ
+        .stallreg_id(stallreg_id)//æµæ°´çº¿æš‚åœ
     );
     
     regfile regfile0(.cpu_clk_50M(cpu_clk_50M), .cpu_rst_n(cpu_rst_n),
@@ -149,7 +167,8 @@ module MiniMIPS32(
         .exe_src1(exe_src1_i), .exe_src2(exe_src2_i), 
         .exe_wa(exe_wa_i), .exe_wreg(exe_wreg_i),
         .exe_mreg(exe_mreg_i), .exe_din(exe_din_i),
-        .exe_debug_wb_pc(exe_debug_wb_pc_i)
+        .exe_debug_wb_pc(exe_debug_wb_pc_i),
+        .stall(stall)//æš‚åœ
     );
     
     exe_stage exe_stage0(
@@ -204,6 +223,10 @@ module MiniMIPS32(
         .debug_wb_rf_wen(debug_wb_rf_wen),   
         .debug_wb_rf_wnum(debug_wb_rf_wnum),  
         .debug_wb_rf_wdata(debug_wb_rf_wdata)
+    );
+    scu scu0(.cpu_rst_n(cpu_rst_n), 
+        .stallreg_id(stallreg_id),
+        .stall(stall)
     );
 
 endmodule

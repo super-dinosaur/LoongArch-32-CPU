@@ -1,8 +1,0 @@
-{
-    "files.associations": {
-        "all-instr.h": "c",
-        "monitor.h": "c"
-    },
-    "window.zoomLevel": 1.4,
-    "terminal.integrated.mouseWheelZoom": true
-}

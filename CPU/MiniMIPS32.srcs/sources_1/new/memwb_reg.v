@@ -4,7 +4,7 @@ module memwb_reg (
     input  wire                     cpu_clk_50M,
 	input  wire                     cpu_rst_n,
 
-	// À´×Ô·Ã´æ½×¶ÎµÄĞÅÏ¢
+	// æ¥è‡ªè®¿å­˜é˜¶æ®µçš„ä¿¡æ¯
 	input  wire [`REG_ADDR_BUS  ]   mem_wa,
 	input  wire                     mem_wreg,
 	input  wire [`REG_BUS       ] 	mem_dreg,
@@ -12,9 +12,9 @@ module memwb_reg (
 	input  wire                     mem_mreg,
 	input  wire [`BSEL_BUS      ]   mem_dre,
 	
-	input  wire [`INST_ADDR_BUS]   mem_debug_wb_pc, // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
+	input  wire [`INST_ADDR_BUS]   mem_debug_wb_pc, // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
 
-	// ËÍÖÁĞ´»Ø½×¶ÎµÄĞÅÏ¢ 
+	// é€è‡³å†™å›é˜¶æ®µçš„ä¿¡æ¯ 
 	output reg  [`REG_ADDR_BUS  ]   wb_wa,
 	output reg                      wb_wreg,
 	output reg  [`REG_BUS       ]   wb_dreg,
@@ -22,11 +22,11 @@ module memwb_reg (
 	output reg                      wb_mreg,
 	output reg  [`BSEL_BUS      ]   wb_dre,
 	
-	output reg  [`INST_ADDR_BUS]    wb_debug_wb_pc  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
+	output reg  [`INST_ADDR_BUS]    wb_debug_wb_pc  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
     );
 
     always @(posedge cpu_clk_50M) begin
-		// ¸´Î»µÄÊ±ºò½«ËÍÖÁĞ´»Ø½×¶ÎµÄĞÅÏ¢Çå0
+		// å¤ä½çš„æ—¶å€™å°†é€è‡³å†™å›é˜¶æ®µçš„ä¿¡æ¯æ¸…0
 		if (cpu_rst_n == `RST_ENABLE) begin
 			wb_wa                 <= `REG_NOP;
 			wb_wreg               <= `WRITE_DISABLE;
@@ -35,9 +35,9 @@ module memwb_reg (
 			wb_mreg               <= `WRITE_DISABLE;
 			wb_dre                <= 4'b0;
 			
-			wb_debug_wb_pc        <= `PC_INIT;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
+			wb_debug_wb_pc        <= `PC_INIT;   // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥
 		end
-		// ½«À´×Ô·Ã´æ½×¶ÎµÄĞÅÏ¢¼Ä´æ²¢ËÍÖÁĞ´»Ø½×¶Î
+		// å°†æ¥è‡ªè®¿å­˜é˜¶æ®µçš„ä¿¡æ¯å¯„å­˜å¹¶é€è‡³å†™å›é˜¶æ®µ
 		else begin
 			wb_wa 	              <= mem_wa;
 			wb_wreg               <= mem_wreg;
@@ -46,7 +46,7 @@ module memwb_reg (
 			wb_mreg               <= mem_mreg;
 			wb_dre                <= mem_dre;
 			
-			wb_debug_wb_pc        <= mem_debug_wb_pc;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
+			wb_debug_wb_pc        <= mem_debug_wb_pc;   // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥
 		end
 	end
 

@@ -4,33 +4,46 @@ module if_stage (
     input 	wire 					cpu_clk_50M,
     input 	wire 					cpu_rst_n,
     
-    output  reg                     ice,
+    // ä»è¯‘ç é˜¶æ®µè·å¾—çš„è·³è½¬åœ°å€
+    input   wire [`INST_ADDR_BUS]   jump_addr,//è·³è½¬åœ°å€
+    input   wire                    jtsel,//è·³è½¬ä½¿èƒ½ä¿¡å·
+    
+    input   wire [`BSEL_BUS     ]   stall,//æµæ°´çº¿æš‚åœ
+    
+    output  wire                    jtsel2id,
+    output  wire                     ice,
     output 	reg  [`INST_ADDR_BUS] 	pc,
     output 	     [`INST_ADDR_BUS]	iaddr,
-    output       [`INST_ADDR_BUS] 	debug_wb_pc  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
+    output       [`INST_ADDR_BUS] 	debug_wb_pc  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
     );
     
     wire [`INST_ADDR_BUS] pc_next; 
-    assign pc_next = pc + 4;                  // ¼ÆËãÏÂÒ»ÌõÖ¸ÁîµÄµØÖ·
+    //assign pc_next = pc + 4;                  // è®¡ç®—ä¸‹ä¸€æ¡æŒ‡ä»¤çš„åœ°å€
+    assign pc_next = jtsel ? jump_addr : pc + 4;                  // è®¡ç®—å¸¦è·³è½¬çš„ä¸‹ä¸€æ¡æŒ‡ä»¤çš„åœ°å€
+    
+    reg ce;
     always @(posedge cpu_clk_50M) begin
-		if (cpu_rst_n == `RST_ENABLE) begin
-			ice <= `CHIP_DISABLE;		      // ¸´Î»µÄÊ±ºòÖ¸Áî´æ´¢Æ÷½ûÓÃ  
-		end else begin
-			ice <= `CHIP_ENABLE; 		      // ¸´Î»½áÊøºó£¬Ö¸Áî´æ´¢Æ÷Ê¹ÄÜ
+		if (cpu_rst_n == `RST_ENABLE)
+			ce <= `CHIP_DISABLE;		      // å¤ä½çš„æ—¶å€™æŒ‡ä»¤å­˜å‚¨å™¨ç¦ç”¨  
+		else begin
+			ce <= `CHIP_ENABLE; 		      // å¤ä½ç»“æŸåï¼ŒæŒ‡ä»¤å­˜å‚¨å™¨ä½¿èƒ½
 		end
 	end
 
+    assign ice = (stall[1] == `TRUE_V) ? 0 : ce; // å½“stall[1]ä¸ä¸º0æ—¶ï¼Œæ‰èƒ½è®¿é—®æŒ‡ä»¤å­˜å‚¨å™¨
+    
     always @(posedge cpu_clk_50M) begin
-        if (ice == `CHIP_DISABLE)
-            pc <= `PC_INIT;                   // Ö¸Áî´æ´¢Æ÷½ûÓÃµÄÊ±ºò£¬PC±£³Ö³õÊ¼Öµ£¨MiniMIPS32ÖĞÉèÖÃÎª0x00000000£©
-        else begin
-            pc <= pc_next;                    // Ö¸Áî´æ´¢Æ÷Ê¹ÄÜºó£¬PCÖµÃ¿Ê±ÖÓÖÜÆÚ¼Ó4 	
+        if (ce == `CHIP_DISABLE)
+            pc <= `PC_INIT;                   // æŒ‡ä»¤å­˜å‚¨å™¨ç¦ç”¨çš„æ—¶å€™ï¼ŒPCä¿æŒåˆå§‹å€¼ï¼ˆMiniMIPS32ä¸­è®¾ç½®ä¸º0x00000000ï¼‰
+        else if(stall[0] == `NOSTOP) begin     //stall[0] = 0
+            pc <= pc_next;                    // æŒ‡ä»¤å­˜å‚¨å™¨ä½¿èƒ½åï¼ŒPCå€¼æ¯æ—¶é’Ÿå‘¨æœŸåŠ 4 	
         end
     end
     
-    // TODO£ºÖ¸Áî´æ´¢Æ÷µÄ·ÃÎÊµØÖ·Ã»ÓĞ¸ù¾İÆäËù´¦·¶Î§½øĞĞ½øĞĞ¹Ì¶¨µØÖ·Ó³Éä£¬ĞèÒªĞŞ¸Ä!!!
-    assign iaddr = ((ice == `CHIP_DISABLE) ? `PC_INIT : pc) & 32'h7FFFFFFF;    // »ñµÃ·ÃÎÊÖ¸Áî´æ´¢Æ÷µÄµØÖ·
-    //È¥µô×î¸ßÎ»£¬ĞéÄâµØÖ·->ÎïÀíµØÖ·
-    assign debug_wb_pc = pc;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
+    // TODOï¼šæŒ‡ä»¤å­˜å‚¨å™¨çš„è®¿é—®åœ°å€æ²¡æœ‰æ ¹æ®å…¶æ‰€å¤„èŒƒå›´è¿›è¡Œè¿›è¡Œå›ºå®šåœ°å€æ˜ å°„ï¼Œéœ€è¦ä¿®æ”¹!!!
+    assign iaddr = ((ice == `CHIP_DISABLE) ? `PC_INIT :  pc) & 32'h7FFFFFFF;    // è·å¾—è®¿é—®æŒ‡ä»¤å­˜å‚¨å™¨çš„åœ°å€
+    assign jtsel2id = jtsel;
+    //å»æ‰æœ€é«˜ä½ï¼Œè™šæ‹Ÿåœ°å€->ç‰©ç†åœ°å€
+    assign debug_wb_pc = pc;   // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥
 
 endmodule
