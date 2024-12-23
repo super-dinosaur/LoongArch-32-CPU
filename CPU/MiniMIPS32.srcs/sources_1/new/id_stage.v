@@ -74,7 +74,7 @@ module id_stage(
 //    wire [4 :0] rt   = id_inst[20:16];
 //    wire [4 :0] sa   = id_inst[10: 6];
 //    wire [15:0] imm  = id_inst[15: 0]; 
-    //loongarch需要更改指令中各个字段的信息，和mips不太一样，需要实现的只有3R，I12,I20(pcaddu12i,lu12iw)三种指令
+    //loongarch需要更改指令中各个字段的信息，和mips不太一样，需要实现的只有3R，I12,I20三种指令
     wire [5:0] op1 = id_inst[31:26];//前6位，操作数1,可以判断1RI21-type，2RI16-type
     wire [3:0] op2 = id_inst[25:22];//前10位的后4位，操作数2，可以判断2RI12-type
     wire [6:0] op3 = id_inst[21:15];//前17位后7位，可以判断3R-type
@@ -89,13 +89,9 @@ module id_stage(
     /*-------------------- 第一级译码逻辑：确定当前需要译码的指令 --------------------*/
 //    wire inst_reg  = ~|op;
 //    wire inst_and  = inst_reg& func[5]&~func[4]&~func[3]& func[2]&~func[1]&~func[0];
-
     wire inst_reg1 = ~|op1;//只有op1全0的时候，inst_reg1才是1，也就是说reg1是用来判断前6位全0的操作码的
-    
     wire inst_reg2 = ~|op2;//前10位后4位全0，inst_reg2才能是1
-    
     wire inst_reg3 = op1[1] & op1[3] & ~op1[0] & ~op1[2] & ~op1[4] & ~op1[5];//st和ld指令前6位是6'b001010，1、3位是1，其他都是0，reg3是1说明是这四条指令
-
 //addi.w: 000000 1010   i12
     wire addi_w = inst_reg1 & ~op2[0] & op2[1] & ~op2[2] & op2[3];
 //add.w:  000000 0000 010 0000   3r
@@ -130,11 +126,9 @@ module id_stage(
     wire bne = op1[0] & op1[1] & op1[2] & ~op1[3] & op1[4] & ~op1[5];
 //bgeu: 01 1011  i16
     wire bgeu = op1[0] & op1[1] & ~op1[2] & op1[3] & op1[4] & ~op1[5];
+
+   
     /*------------------------------------------------------------------------------*/
-
-
-
-
 
     /*-------------------- 第二级译码逻辑：生成具体控制信号 --------------------*/
     // 操作类型alutype
@@ -165,7 +159,16 @@ module id_stage(
     assign id_aluop_o[0]   = addi_w | inst_xor;
 
     
-    // 写通用寄存器使能信号，下面的指令不用写回到通用寄存器堆
+    // 写通用寄存器使能信号
+    //assign id_wreg_o       = inst_and;
+    /*always @(*)begin
+    if(id_aluop_o == 8'b00001100 || id_aluop_o == 8'b00000110)begin
+        id_wreg_o <= 0;
+     end
+     else begin
+        id_wreg_o <= 1;
+     end
+     end*/
     wire dest = ~(stb | stw | bne | beq | bgeu);
     assign id_wreg_o = (jtsel2id == 1) ? 0 : ~(stb | stw | bne | beq | bgeu);
     assign id_mreg_o = (jtsel2id == 1) ? 0 :  (ldb | ldw);
@@ -179,13 +182,12 @@ module id_stage(
     // 读通用寄存器堆端口1的地址为rs字段，读端口2的地址为rt字段
     // dest = 1时ra1是rd，0时是rk，只有st的时候dest为1
     //assign dest = stb | stw;
-
-    // 获得待写入目的寄存器的地址（rk或rd），要写回就放rk，不写回就放rd
+    // 获得待写入目的寄存器的地址（rk或rd）
     assign ra1   =  dest ? rk : rd;
-    
-    //ra2是rj
     assign ra2   =  rj;
     assign id_wa_o  = (jtsel2id == 1)? 5'b00000 :rd;
+    /*assign rd1 = regs[ra1];
+    assign rd2 = regs[ra2];*/
     
     //forward1用来判断是从哪传回来的信号，exe是01，mem是10，否则就是00                                        
     wire [1:0] forward1 = (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == rd) ? 2'b01:
@@ -194,11 +196,11 @@ module id_stage(
                            (mem2id_wreg == `WRITE_ENABLE && mem2id_wa == rk) ? 2'b10 : 2'b00;
     wire [1:0] forward3 = (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == rj) ? 2'b01:
                            (mem2id_wreg == `WRITE_ENABLE && mem2id_wa == rj) ? 2'b10 : 2'b00;
-    //assign id_din_o = rd1;//不支持定向前推的写法，定向前推需要根据forward判断是否需要定向前推
+
     assign id_din_o = (forward1 == 2'b01 || forward2 == 2'b01) ? exe2id_wd :
                       (forward1 == 2'b10 || forward2 == 2'b10) ? (id_mreg_o == 1 ? mem2id_wd2 : mem2id_wd1) :
                       (forward1 == 2'b00 && forward2 == 2'b00) ? rd1 : `ZERO_WORD;
-
+    
     //获得相关使能信号
     wire immsel1 = addi_w | andi | ori | slti | ldb | stb | ldw | stw;
     wire immsel2 = pcaddu12i | lu12iw;
@@ -209,18 +211,12 @@ module id_stage(
    //处理立即数
     wire [31:0] imm1_temp1 = {20'b0,imm1[11:0]}; // i12的0扩展
     wire [31:0] imm1_temp2 = {{20{imm1[11]}},imm1[11:0]}; //i12的符号扩展
-    wire [31:0] imm2_1 = {imm2,12'b0}; //imm2是I20，pcaddu12i和lu12iw的立即数
-    wire [31:0] imm1_1 = sext ? imm1_temp2 : imm1_temp1;//命名有点奇怪，其实就是imm1_final
+    wire [31:0] imm2_1 = {imm2,12'b0}; //
+    wire [31:0] imm1_1 = sext ? imm1_temp2 : imm1_temp1;
     
-    // 获得源操作数1。如果immsel1信号有效则指令为I12
-    assign id_src1_o = (immsel1) ? imm1_1 : id_din_o;
-//                       REMIND: id_din_o = /
-//                       (forward1 == 2'b01 || forward2 == 2'b01) ? exe2id_wd : 
-//                       (forward1 == 2'b10 || forward2 == 2'b10) ? mem2id_wd :
-//                       (forward1 == 2'b00 && forward2 == 2'b00) ? rd1 : `ZERO_WORD;
-        
-    // 获得源操作数2。如果immsel2信号有效，则指令为I20
-    assign id_src2_o = (immsel2) ? imm2_1 : 
+    assign id_src1_o = (immsel1 ) ? imm1_1 : id_din_o;
+
+    assign id_src2_o = (immsel2 ) ? imm2_1 : 
                        (forward3 == 2'b01) ? exe2id_wd :
                        (forward3 == 2'b10) ? (id_mreg_o == 1 ? mem2id_wd2 : mem2id_wd1) :
                        (forward3 == 2'b00) ? rd2 : `ZERO_WORD;
@@ -237,7 +233,7 @@ module id_stage(
     assign jtsel = (beq) ? (id_src1_o == id_src2_o) :
                    (bne) ? (id_src1_o != id_src2_o) : 
                    (bgeu) ? (id_src1_o <=  id_src2_o):1'b0;
-    //流水线暂停               
+                   
     assign stallreg_id = (((exe2id_wreg == `WRITE_ENABLE && exe2id_wa == ra1 ) || 
                          (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == ra2 )) && (exe2id_mreg == `TRUE_V)) ? `STOP : 
                          (((mem2id_wreg == `WRITE_ENABLE && mem2id_wa == ra1 ) || 
