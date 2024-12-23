@@ -15,3 +15,9 @@
 ```
 
 `id_wreg_o = (jtsel2id == 1)?0:~(stb | stw | bne | beq | bgeu);`如果是分支跳转、store的话一定不需要使能写寄存器
+
+`exe2id_wa`：forwarding来的值放在现在这个指令阶段的哪个寄存器
+
+`exe2id_wd`：刚从exe回来的结果，data
+
+`id_din_o`：抽象数据结构，代表现在rd或者rk位置上推来的值，或者NULL

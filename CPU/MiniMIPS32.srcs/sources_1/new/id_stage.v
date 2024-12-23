@@ -165,7 +165,7 @@ module id_stage(
     assign id_aluop_o[0]   = addi_w | inst_xor;
 
     
-    // 写通用寄存器使能信号
+    // 写通用寄存器使能信号，下面的指令不用写回到通用寄存器堆
     wire dest = ~(stb | stw | bne | beq | bgeu);
     assign id_wreg_o = (jtsel2id == 1) ? 0 : ~(stb | stw | bne | beq | bgeu);
     assign id_mreg_o = (jtsel2id == 1) ? 0 :  (ldb | ldw);
@@ -179,8 +179,11 @@ module id_stage(
     // 读通用寄存器堆端口1的地址为rs字段，读端口2的地址为rt字段
     // dest = 1时ra1是rd，0时是rk，只有st的时候dest为1
     //assign dest = stb | stw;
-    // 获得待写入目的寄存器的地址（rk或rd）
+
+    // 获得待写入目的寄存器的地址（rk或rd），要写回就放rk，不写回就放rd
     assign ra1   =  dest ? rk : rd;
+    
+    //ra2是rj
     assign ra2   =  rj;
     assign id_wa_o  = (jtsel2id == 1)? 5'b00000 :rd;
     
@@ -209,14 +212,15 @@ module id_stage(
     wire [31:0] imm2_1 = {imm2,12'b0}; //imm2是I20，pcaddu12i和lu12iw的立即数
     wire [31:0] imm1_1 = sext ? imm1_temp2 : imm1_temp1;//命名有点奇怪，其实就是imm1_final
     
-    // 获得源操作数1。如果shift信号有效，则源操作数1为移位位数；否则为从读通用寄存器堆端口1获得的数据
+    // 获得源操作数1。如果immsel1信号有效则指令为I12
     assign id_src1_o = (immsel1) ? imm1_1 : id_din_o;
+//                       REMIND: id_din_o = /
 //                       (forward1 == 2'b01 || forward2 == 2'b01) ? exe2id_wd : 
 //                       (forward1 == 2'b10 || forward2 == 2'b10) ? mem2id_wd :
 //                       (forward1 == 2'b00 && forward2 == 2'b00) ? rd1 : `ZERO_WORD;
         
-    // 获得源操作数2。如果immsel信号有效，则源操作数1为立即数；否则为从读通用寄存器堆端口2获得的数据
-    assign id_src2_o = (immsel2 ) ? imm2_1 : 
+    // 获得源操作数2。如果immsel2信号有效，则指令为I20
+    assign id_src2_o = (immsel2) ? imm2_1 : 
                        (forward3 == 2'b01) ? exe2id_wd :
                        (forward3 == 2'b10) ? (id_mreg_o == 1 ? mem2id_wd2 : mem2id_wd1) :
                        (forward3 == 2'b00) ? rd2 : `ZERO_WORD;
