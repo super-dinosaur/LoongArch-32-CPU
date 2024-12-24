@@ -1,0 +1,29 @@
+       0:   14 22 22 24         lu12i.w	$a0,	0x00011111
+       4:   03 87 fc a5         ori	$a1,	$a1,	0x000001ff
+       8:   02 86 a8 e7         addi.w	$a3,	$a3,	0x000001aa
+       c:   1c 22 22 28         pcaddu12i	$a4,	0x00011111
+      10:   02 86 ed 29         addi.w	$a5,	$a5,	0x000001bb
+      14:   02 84 01 4a         addi.w	$a6,	$a6,	0x00000100
+      18:   03 7f 30 a6         andi	$a2,	$a1,	0xfcc
+      1c:   29 9f ff 64         st.w	$a0,	$s4,	0x7ff
+      20:   29 00 07 65         st.w	$a1,	$s4,	0x001
+      24:   28 9f ff 7c         ld.w	$s5,	$s4,	0x7ff
+      28:   28 00 07 7d         ld.b	$s6,	$s4,	0x001
+      2c:   00 10 18 a8         add.w	$a4,	$a1,	$a2
+      30:   00 15 9c 8c         xor	$t0,	$a0,	$a3
+      34:   00 12 94 cd         sltu	$t1,	$a2,	$a1
+      38:   00 12 98 af         sltu	$t3,	$a1,	$a2
+      3c:   00 15 1f 8e         or	$t2,	$s5,	$a3
+      40:   14 45 f9 84         lu12i.w	$a0,	0x00022fcc
+      44:   03 ae ec c5         ori	$a1,	$a2,	0x00000bbb
+      48:   02 86 a9 27         addi.w	$a3,	$a5,	0x000001aa
+      4c:   03 86 a9 28         ori	$a4,	$a5,	0x000001aa
+      50:   02 86 ed 29         addi.w	$a5,	$a5,	0x000001bb
+      54:   29 9c 47 64         st.w	$a0,	$s4,	0x711
+      58:   29 04 47 65         st.w	$a1,	$s4,	0x111
+      5c:   28 9f ff 78         ld.w	$s1,	$s4,	0x7ff
+      60:   28 00 07 79         ld.b	$s2,	$s4,	0x001
+      64:   00 12 b5 fa         sltu	$s3,	$t3,	$t1
+      68:   15 00 80 10         lu12i.w	$t4,	0x00080400
+      6c:   00 18 14 91         sra.w	$t5,	$a0,	$a1
+      70:   80 00 00 00         sra.w	$t5,	$a0,	$a1

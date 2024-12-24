@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "temu.h": "c",
+        "monitor.h": "c"
+    }
+}
