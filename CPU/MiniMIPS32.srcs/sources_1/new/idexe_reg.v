@@ -1,10 +1,9 @@
 `include "defines.v"
-
 module idexe_reg (
     input  wire 				  cpu_clk_50M,
     input  wire 				  cpu_rst_n,
 
-    // æ¥è‡ªè¯‘ç é˜¶æ®µçš„ä¿¡æ¯
+    // À´×ÔÒëÂë½×¶ÎµÄĞÅÏ¢
     input  wire [`ALUTYPE_BUS  ]  id_alutype,
     input  wire [`ALUOP_BUS    ]  id_aluop,
     input  wire [`REG_BUS      ]  id_src1,
@@ -13,11 +12,11 @@ module idexe_reg (
     input  wire                    id_wreg,
     input  wire                    id_mreg,
     input  wire [`REG_BUS      ]  id_din,
-    input  wire [`INST_ADDR_BUS]  id_debug_wb_pc, // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    input  wire [`INST_ADDR_BUS]  id_debug_wb_pc, // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
     
     input   wire [`BSEL_BUS    ]  stall,
     
-    // é€è‡³æ‰§è¡Œé˜¶æ®µçš„ä¿¡æ¯
+    // ËÍÖÁÖ´ĞĞ½×¶ÎµÄĞÅÏ¢
     output reg  [`ALUTYPE_BUS  ]  exe_alutype,
     output reg  [`ALUOP_BUS    ]  exe_aluop,
     output reg  [`REG_BUS      ]  exe_src1,
@@ -26,32 +25,32 @@ module idexe_reg (
     output reg                    exe_wreg,
     output reg                    exe_mreg,
     output reg  [`REG_BUS      ]  exe_din,
-    output reg  [`INST_ADDR_BUS]  exe_debug_wb_pc  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    output reg  [`INST_ADDR_BUS]  exe_debug_wb_pc  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
     );
 
     always @(posedge cpu_clk_50M) begin
-        // å¤ä½çš„æ—¶å€™å°†é€è‡³æ‰§è¡Œé˜¶æ®µçš„ä¿¡æ¯æ¸…0
+        // ¸´Î»µÄÊ±ºò½«ËÍÖÁÖ´ĞĞ½×¶ÎµÄĞÅÏ¢Çå0
         if (cpu_rst_n == `RST_ENABLE) begin
             exe_alutype 	   <= `NOP;
-            exe_aluop 		   <= `LOONGARCH32_SRAW;//éšä¾¿æä¸€ä¸ª
+            exe_aluop 		   <= `LOONGARCH32_SRAW;//Ëæ±ã¸ãÒ»¸ö
             exe_src1 		   <= `ZERO_WORD;
             exe_src2 		   <= `ZERO_WORD;
             exe_wa 			   <= `REG_NOP;
             exe_wreg    	   <= `WRITE_DISABLE;
             exe_mreg           <= `FALSE_V;
             exe_din            <= `ZERO_WORD;
-            exe_debug_wb_pc    <= `PC_INIT;   // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥
+            exe_debug_wb_pc    <= `PC_INIT;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
         end
-        if(stall[2] == `STOP && stall[3] == `NOSTOP) begin //åº”è¯¥ç”¨ä¸ç€ï¼Œè¿™ä¸ªæ˜¯ç”¨æ¥å¤„ç†å¤šå‘¨æœŸæŒ‡ä»¤çš„ï¼ˆé™¤æ³•ï¼‰ï¼Œä½†æ˜¯å…ˆç•™åœ¨è¿™
+        if(stall[2] == `STOP && stall[3] == `NOSTOP) begin //Ó¦¸ÃÓÃ²»×Å£¬Õâ¸öÊÇÓÃÀ´´¦Àí¶àÖÜÆÚÖ¸ÁîµÄ£¨³ı·¨£©£¬µ«ÊÇÏÈÁôÔÚÕâ
             exe_alutype 	   <= `NOP;
-            exe_aluop 		   <= `LOONGARCH32_ZERO;//éšä¾¿æä¸€ä¸ª
+            exe_aluop 		   <= `LOONGARCH32_ZERO;//Ëæ±ã¸ãÒ»¸ö
             exe_src1 		   <= `ZERO_WORD;
             exe_src2 		   <= `ZERO_WORD;
             exe_wa 			   <= `REG_NOP;
             exe_wreg    	   <= `WRITE_DISABLE;
             exe_mreg           <= `FALSE_V;
             exe_din            <= `ZERO_WORD;
-            exe_debug_wb_pc    <= `ZERO_WORD;   // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥
+            exe_debug_wb_pc    <= `ZERO_WORD;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
         end
         else if(stall[2] == `NOSTOP) begin
             exe_alutype 	   <= id_alutype;
@@ -62,9 +61,9 @@ module idexe_reg (
             exe_wreg		   <= id_wreg;
             exe_mreg           <= id_mreg;
             exe_din            <= id_din;
-            exe_debug_wb_pc    <= id_debug_wb_pc;   // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥
+            exe_debug_wb_pc    <= id_debug_wb_pc;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
         end
-        // å°†æ¥è‡ªè¯‘ç é˜¶æ®µçš„ä¿¡æ¯å¯„å­˜å¹¶é€è‡³æ‰§è¡Œé˜¶æ®µ
+        // ½«À´×ÔÒëÂë½×¶ÎµÄĞÅÏ¢¼Ä´æ²¢ËÍÖÁÖ´ĞĞ½×¶Î
         
     end
 

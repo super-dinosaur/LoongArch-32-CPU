@@ -1,19 +1,18 @@
 `include "defines.v"
-
 module mem_stage (
 
-    // ä»æ‰§è¡Œé˜¶æ®µè·å¾—çš„ä¿¡æ¯
+    // ´ÓÖ´ĞĞ½×¶Î»ñµÃµÄĞÅÏ¢
     input  wire [`ALUOP_BUS     ]       mem_aluop_i,
     input  wire [`REG_ADDR_BUS  ]       mem_wa_i,
     input  wire                         mem_wreg_i,
     input  wire [`REG_BUS       ]       mem_wd_i,
     
-    input  wire                         mem_mreg_i,//mregè¦é€å‡ºå»ï¼Œdinä¸éœ€è¦é€å‡ºå»äº†
+    input  wire                         mem_mreg_i,//mregÒªËÍ³öÈ¥£¬din²»ĞèÒªËÍ³öÈ¥ÁË
     input  wire [`REG_BUS       ]       mem_din_i,//
     
-    input  wire [`INST_ADDR_BUS]        mem_debug_wb_pc,  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    input  wire [`INST_ADDR_BUS]        mem_debug_wb_pc,  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
     
-    // é€è‡³å†™å›é˜¶æ®µçš„ä¿¡æ¯
+    // ËÍÖÁĞ´»Ø½×¶ÎµÄĞÅÏ¢
     output wire [`REG_ADDR_BUS  ]       mem_wa_o,
     output wire                         mem_wreg_o,
     output wire [`REG_BUS       ]       mem_dreg_o,
@@ -26,40 +25,40 @@ module mem_stage (
     output wire [`BSEL_BUS      ]       we,//
     output wire [`REG_BUS       ]       din,//
     
-    output wire [`INST_ADDR_BUS] 	    debug_wb_pc  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    output wire [`INST_ADDR_BUS] 	    debug_wb_pc  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
     );
 
-    // å¦‚æœå½“å‰ä¸æ˜¯è®¿å­˜æŒ‡ä»¤ï¼Œåˆ™åªéœ€è¦æŠŠä»æ‰§è¡Œé˜¶æ®µè·å¾—çš„ä¿¡æ¯ç›´æ¥è¾“å‡º
+    // Èç¹ûµ±Ç°²»ÊÇ·Ã´æÖ¸Áî£¬ÔòÖ»ĞèÒª°Ñ´ÓÖ´ĞĞ½×¶Î»ñµÃµÄĞÅÏ¢Ö±½ÓÊä³ö
     assign mem_wa_o     = mem_wa_i;
     assign mem_wreg_o   = mem_wreg_i;
     assign mem_dreg_o   = mem_wd_i;
     assign mem_mreg_o   = mem_mreg_i;
     
-    //ç¡®å®šå½“å‰è®¿å­˜æŒ‡ä»¤
+    //È·¶¨µ±Ç°·Ã´æÖ¸Áî
     wire ldb = (mem_aluop_i == `LOONGARCH32_LDB);
     wire ldw = (mem_aluop_i == `LOONGARCH32_LDW);
     wire stb = (mem_aluop_i == `LOONGARCH32_STB);
     wire stw = (mem_aluop_i == `LOONGARCH32_STW);
     
-    //è·å¾—dreæ•°æ®å­˜å‚¨å™¨è¯»å­—èŠ‚ä½¿èƒ½ä¿¡å·
+    //»ñµÃdreÊı¾İ´æ´¢Æ÷¶Á×Ö½ÚÊ¹ÄÜĞÅºÅ
     assign dre[3] = ((ldb | stb) & (mem_wd_i[1:0] == 2'b00)) | ldw | stw;//
     assign dre[2] = ((ldb | stb) & (mem_wd_i[1:0] == 2'b01)) | ldw | stw;//
     assign dre[1] = ((ldb | stb) & (mem_wd_i[1:0] == 2'b10)) | ldw | stw;//3
     assign dre[0] = ((ldb | stb) & (mem_wd_i[1:0] == 2'b11)) | ldw | stw;//4
     
-    //æ•°æ®å­˜å‚¨å™¨ä½¿èƒ½ä¿¡å·ï¼Œè¿™4ä¸ªè®¿å­˜æŒ‡ä»¤éƒ½è¦dce = 1
+    //Êı¾İ´æ´¢Æ÷Ê¹ÄÜĞÅºÅ£¬Õâ4¸ö·Ã´æÖ¸Áî¶¼Òªdce = 1
     assign dce = (ldb | ldw | stb | stw);
     
     assign daddr = mem_wd_i;
     
-    //å†™å­—èŠ‚ä½¿èƒ½ä¿¡å·,stbå’Œstwä¸¤ä¸ªæŒ‡ä»¤éœ€è¦
+    //Ğ´×Ö½ÚÊ¹ÄÜĞÅºÅ,stbºÍstwÁ½¸öÖ¸ÁîĞèÒª
     assign we[3] = (stb | stw) ? dre[3] : 1'b0;
     assign we[2] = (stb | stw) ? dre[2] : 1'b0;
     assign we[1] = (stb | stw) ? dre[1] : 1'b0;
     assign we[0] = (stb | stw) ? dre[0] : 1'b0;
     
-    //å¾…å†™å…¥æ•°æ®å­˜å‚¨å™¨çš„æ•°æ®
-    wire [`WORD_BUS] din_reverse = {mem_din_i[7:0], mem_din_i[15:8], mem_din_i[23:16], mem_din_i[31:24]};//æŒ‰å°ç«¯åºå­˜è¿›æ•°æ®å­˜å‚¨å™¨
+    //´ıĞ´ÈëÊı¾İ´æ´¢Æ÷µÄÊı¾İ
+    wire [`WORD_BUS] din_reverse = {mem_din_i[7:0], mem_din_i[15:8], mem_din_i[23:16], mem_din_i[31:24]};//°´Ğ¡¶ËĞò´æ½øÊı¾İ´æ´¢Æ÷
     wire [`WORD_BUS] din_byte    = {mem_din_i[7:0], mem_din_i[7:0], mem_din_i[7:0], mem_din_i[7:0]};
     
     assign din = (we == 4'b1111           ) ? din_reverse :
@@ -68,6 +67,6 @@ module mem_stage (
                   (we == 4'b0010           ) ? din_byte :
                   (we == 4'b0001           ) ? din_byte : `ZERO_WORD;
                   
-    assign debug_wb_pc = mem_debug_wb_pc;    // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥ 
+    assign debug_wb_pc = mem_debug_wb_pc;    // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä 
 
 endmodule

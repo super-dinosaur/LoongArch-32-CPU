@@ -1,8 +1,7 @@
 `include "defines.v"
-
 module exe_stage (
 
-    // ä»è¯‘ç é˜¶æ®µè·å¾—çš„ä¿¡æ¯
+    // ´ÓÒëÂë½×¶Î»ñµÃµÄĞÅÏ¢
     input  wire [`ALUTYPE_BUS	] 	exe_alutype_i,
     input  wire [`ALUOP_BUS	    ] 	exe_aluop_i,
     input  wire [`REG_BUS 		] 	exe_src1_i,
@@ -11,31 +10,31 @@ module exe_stage (
     input  wire 					exe_wreg_i,
     input  wire 					exe_mreg_i,
     input  wire [`REG_BUS 		] 	exe_din_i,
-    input  wire [`INST_ADDR_BUS]    exe_debug_wb_pc,  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    input  wire [`INST_ADDR_BUS]    exe_debug_wb_pc,  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
 
     
-    // é€è‡³æ‰§è¡Œé˜¶æ®µçš„ä¿¡æ¯
+    // ËÍÖÁÖ´ĞĞ½×¶ÎµÄĞÅÏ¢
     output wire [`ALUOP_BUS	    ] 	exe_aluop_o,
     output wire [`REG_ADDR_BUS 	] 	exe_wa_o,
     output wire 					exe_wreg_o,
     output wire [`REG_BUS 		] 	exe_wd_o,
     output wire 					exe_mreg_o,
     output wire [`REG_BUS 		] 	exe_din_o,
-    output wire [`INST_ADDR_BUS] 	debug_wb_pc  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    output wire [`INST_ADDR_BUS] 	debug_wb_pc  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
     );
 
-    // ç›´æ¥ä¼ åˆ°ä¸‹ä¸€é˜¶æ®µ
+    // Ö±½Ó´«µ½ÏÂÒ»½×¶Î
     assign exe_aluop_o = exe_aluop_i;
     assign exe_wreg_o = exe_wreg_i;
     assign exe_mreg_o = exe_mreg_i;
     assign exe_din_o = exe_din_i;
     assign exe_wa_o = exe_wa_i;
     
-    wire [`REG_BUS       ]      logicres;       // ä¿å­˜é€»è¾‘è¿ç®—çš„ç»“æœ
-    wire [`REG_BUS       ]      shiftres;       // ä¿å­˜ç§»ä½è¿ç®—ç»“æœ
-    wire [`REG_BUS       ]      arithres;       // ä¿å­˜ç®—æœ¯æ“ä½œçš„ç»“æœ
+    wire [`REG_BUS       ]      logicres;       // ±£´æÂß¼­ÔËËãµÄ½á¹û
+    wire [`REG_BUS       ]      shiftres;       // ±£´æÒÆÎ»ÔËËã½á¹û
+    wire [`REG_BUS       ]      arithres;       // ±£´æËãÊõ²Ù×÷µÄ½á¹û
     
-    // æ ¹æ®å†…éƒ¨æ“ä½œç aluopè¿›è¡Œé€»è¾‘è¿ç®—
+    // ¸ù¾İÄÚ²¿²Ù×÷Âëaluop½øĞĞÂß¼­ÔËËã
     assign logicres = (exe_aluop_i == `LOONGARCH32_ANDI )  ? (exe_src1_i & exe_src2_i) : 
                       (exe_aluop_i == `LOONGARCH32_ORI )  ? (exe_src1_i | exe_src2_i) : 
                       (exe_aluop_i == `LOONGARCH32_LU12IW )  ? exe_src2_i : 
@@ -53,12 +52,12 @@ module exe_stage (
                        (exe_aluop_i == `LOONGARCH32_LDW )  ? (exe_src1_i + exe_src2_i) :
                        (exe_aluop_i == `LOONGARCH32_STW )  ? (exe_src1_i + exe_src2_i) : `ZERO_WORD;
     
-    // æ ¹æ®æ“ä½œç±»å‹alutypeç¡®å®šæ‰§è¡Œé˜¶æ®µæœ€ç»ˆçš„è¿ç®—ç»“æœï¼ˆæ—¢å¯èƒ½æ˜¯å¾…å†™å…¥ç›®çš„å¯„å­˜å™¨çš„æ•°æ®ï¼Œä¹Ÿå¯èƒ½æ˜¯è®¿é—®æ•°æ®å­˜å‚¨å™¨çš„åœ°å€ï¼‰
+    // ¸ù¾İ²Ù×÷ÀàĞÍalutypeÈ·¶¨Ö´ĞĞ½×¶Î×îÖÕµÄÔËËã½á¹û£¨¼È¿ÉÄÜÊÇ´ıĞ´ÈëÄ¿µÄ¼Ä´æÆ÷µÄÊı¾İ£¬Ò²¿ÉÄÜÊÇ·ÃÎÊÊı¾İ´æ´¢Æ÷µÄµØÖ·£©
     assign exe_wd_o = (exe_alutype_i == `LOGIC    ) ? logicres  : 
                        (exe_alutype_i == `SHIFT    ) ? shiftres  : 
                        (exe_alutype_i == `ARITH    ) ? arithres  : `ZERO_WORD;
                        
     
-    assign debug_wb_pc = exe_debug_wb_pc;    // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥ 
+    assign debug_wb_pc = exe_debug_wb_pc;    // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä 
 
 endmodule

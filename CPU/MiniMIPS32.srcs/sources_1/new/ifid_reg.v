@@ -1,39 +1,38 @@
 `include "defines.v"
-
 module ifid_reg (
 	input  wire 						cpu_clk_50M,
 	input  wire 						cpu_rst_n,
 
-	// æ¥è‡ªå–æŒ‡é˜¶æ®µçš„ä¿¡æ¯  
+	// À´×ÔÈ¡Ö¸½×¶ÎµÄĞÅÏ¢  
 	input  wire [`INST_ADDR_BUS]       if_pc,
-	input  wire [`INST_ADDR_BUS]       if_debug_wb_pc, // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+	input  wire [`INST_ADDR_BUS]       if_debug_wb_pc, // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
 	
 	input   wire [`BSEL_BUS    ]       stall,
 	
 	input   wire                       jtsel2reg,
 	output  reg                       jtsel2id,
 	
-	// é€è‡³è¯‘ç é˜¶æ®µçš„ä¿¡æ¯  
+	// ËÍÖÁÒëÂë½×¶ÎµÄĞÅÏ¢  
 	output reg  [`INST_ADDR_BUS]       id_pc,
-	output reg  [`INST_ADDR_BUS] 	   id_debug_wb_pc  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+	output reg  [`INST_ADDR_BUS] 	   id_debug_wb_pc  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
 	);
 
 	always @(posedge cpu_clk_50M) begin
 	    if (cpu_rst_n == `RST_ENABLE) begin
 			id_pc 	<= `PC_INIT;
-			id_debug_wb_pc <= `PC_INIT;   // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥
+			id_debug_wb_pc <= `PC_INIT;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
 			jtsel2id    <= 0;
 		end
-		if(stall[1] == `STOP && stall[2] == `NOSTOP) begin  //å–æŒ‡é˜¶æ®µæš‚åœï¼Œè¯‘ç é˜¶æ®µä¸æš‚åœ
-		// å–æŒ‡é˜¶æ®µæš‚åœæ—¶pcä¸º0
+		if(stall[1] == `STOP && stall[2] == `NOSTOP) begin  //È¡Ö¸½×¶ÎÔİÍ££¬ÒëÂë½×¶Î²»ÔİÍ£
+		// È¡Ö¸½×¶ÎÔİÍ£Ê±pcÎª0
 			id_pc 	     <= `ZERO_WORD; 
 			id_debug_wb_pc <= `ZERO_WORD;
 			jtsel2id   <= 0;
 		end
 		else if(stall[1] == `NOSTOP) begin
-		// å°†æ¥è‡ªå–æŒ‡é˜¶æ®µçš„ä¿¡æ¯å¯„å­˜å¹¶é€è‡³è¯‘ç é˜¶æ®µ
+		// ½«À´×ÔÈ¡Ö¸½×¶ÎµÄĞÅÏ¢¼Ä´æ²¢ËÍÖÁÒëÂë½×¶Î
 			id_pc	<=  if_pc;	
-			id_debug_wb_pc <= if_debug_wb_pc;   // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥
+			id_debug_wb_pc <= if_debug_wb_pc;   // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä
 			jtsel2id    <=  jtsel2reg;
 		end
 	end

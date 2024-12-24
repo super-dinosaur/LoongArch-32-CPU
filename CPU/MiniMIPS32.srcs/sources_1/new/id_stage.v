@@ -1,24 +1,23 @@
 `include "defines.v"
-
 module id_stage(
-    //ä¸éœ€è¦ä½¿èƒ½ä¿¡å·
-    // ä»å–æŒ‡é˜¶æ®µè·å¾—çš„PCå€¼
+    //²»ĞèÒªÊ¹ÄÜĞÅºÅ
+    // ´ÓÈ¡Ö¸½×¶Î»ñµÃµÄPCÖµ
     input  wire [`INST_ADDR_BUS]    id_pc_i,
-    input  wire [`INST_ADDR_BUS]    id_debug_wb_pc,  // ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    input  wire [`INST_ADDR_BUS]    id_debug_wb_pc,  // ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
 
-    // ä»æŒ‡ä»¤å­˜å‚¨å™¨è¯»å‡ºçš„æŒ‡ä»¤å­—
+    // ´ÓÖ¸Áî´æ´¢Æ÷¶Á³öµÄÖ¸Áî×Ö
     input  wire [`INST_BUS     ]    id_inst_i,
 
-    // ä»é€šç”¨å¯„å­˜å™¨å †è¯»å‡ºçš„æ•°æ® 
+    // ´ÓÍ¨ÓÃ¼Ä´æÆ÷¶Ñ¶Á³öµÄÊı¾İ 
     input  wire [`REG_BUS      ]    rd1,
     input  wire [`REG_BUS      ]    rd2,
     
-    // ä»æ‰§è¡Œé˜¶æ®µè·å¾—çš„å†™å›ä¿¡å·ï¼Œå®šå‘å‰æ¨
+    // ´ÓÖ´ĞĞ½×¶Î»ñµÃµÄĞ´»ØĞÅºÅ£¬¶¨ÏòÇ°ÍÆ
     input  wire                     exe2id_wreg,
     input  wire [`REG_ADDR_BUS ]    exe2id_wa,
     input  wire [`INST_BUS     ]    exe2id_wd,
 
-    // ä»è®¿å­˜é˜¶æ®µè·å¾—çš„å†™å›ä¿¡å·ï¼Œå®šå‘å‰æ¨
+    // ´Ó·Ã´æ½×¶Î»ñµÃµÄĞ´»ØĞÅºÅ£¬¶¨ÏòÇ°ÍÆ
     input  wire                     mem2id_wreg,
     input  wire [`REG_ADDR_BUS ]    mem2id_wa,
     input  wire [`INST_BUS     ]    mem2id_wd1,
@@ -26,19 +25,19 @@ module id_stage(
     
     input  wire                 jtsel2id,
     
-    // é€è‡³æ‰§è¡Œé˜¶æ®µçš„è¯‘ç ä¿¡æ¯
+    // ËÍÖÁÖ´ĞĞ½×¶ÎµÄÒëÂëĞÅÏ¢
     output wire [`ALUTYPE_BUS  ]    id_alutype_o,
     output wire [`ALUOP_BUS    ]    id_aluop_o,
-    output wire [`REG_ADDR_BUS ]    id_wa_o,//[4:0]å®½åº¦
+    output wire [`REG_ADDR_BUS ]    id_wa_o,//[4:0]¿í¶È
     output wire                      id_wreg_o,
     output wire                      id_mreg_o,
-    output wire [`REG_BUS ]         id_din_o,//æ–°åŠ å…¥å˜é‡ï¼Œdin = rd1 
+    output wire [`REG_BUS ]         id_din_o,//ĞÂ¼ÓÈë±äÁ¿£¬din = rd1 
 
-    // é€è‡³æ‰§è¡Œé˜¶æ®µçš„æºæ“ä½œæ•°1ã€æºæ“ä½œæ•°2
+    // ËÍÖÁÖ´ĞĞ½×¶ÎµÄÔ´²Ù×÷Êı1¡¢Ô´²Ù×÷Êı2
     output wire [`REG_BUS      ]    id_src1_o,
     output wire [`REG_BUS      ]    id_src2_o,
       
-    // é€è‡³è¯»é€šç”¨å¯„å­˜å™¨å †ç«¯å£çš„ä½¿èƒ½å’Œåœ°å€
+    // ËÍÖÁ¶ÁÍ¨ÓÃ¼Ä´æÆ÷¶Ñ¶Ë¿ÚµÄÊ¹ÄÜºÍµØÖ·
     //output wire                     rreg1,
     output wire [`REG_ADDR_BUS ]    ra1,
     //output wire                     rreg2,
@@ -46,27 +45,27 @@ module id_stage(
     
     
     
-    output       [`INST_ADDR_BUS] 	debug_wb_pc,// ä¾›è°ƒè¯•ä½¿ç”¨çš„PCå€¼ï¼Œä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥ä¿¡å·
+    output       [`INST_ADDR_BUS] 	debug_wb_pc,// ¹©µ÷ÊÔÊ¹ÓÃµÄPCÖµ£¬ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃĞÅºÅ
     output wire [`REG_BUS      ]    debug_id_src1_o,
     output wire [`REG_BUS      ]    debug_id_src2_o,
     output wire [11:0]              debug_imm1,
     output wire [19:0]              debug_imm2,
     
-    // è½¬ç§»ä¿¡å·
+    // ×ªÒÆĞÅºÅ
     output wire [`INST_ADDR_BUS]    jump_addr,
     output wire                     jtsel,
     
-    //æµæ°´çº¿æš‚åœ
+    //Á÷Ë®ÏßÔİÍ£
     input  wire                     exe2id_mreg,
     input  wire                     mem2id_mreg,
-    // è¯‘ç é˜¶æ®µæš‚åœä¿¡å·
+    // ÒëÂë½×¶ÎÔİÍ£ĞÅºÅ
     output wire                     stallreg_id
     );
     
-    // æ ¹æ®å°ç«¯æ¨¡å¼ç»„ç»‡æŒ‡ä»¤å­—
+    // ¸ù¾İĞ¡¶ËÄ£Ê½×éÖ¯Ö¸Áî×Ö
     wire [`INST_BUS] id_inst = {id_inst_i[7:0], id_inst_i[15:8], id_inst_i[23:16], id_inst_i[31:24]};
 
-    // æå–æŒ‡ä»¤å­—ä¸­å„ä¸ªå­—æ®µçš„ä¿¡æ¯
+    // ÌáÈ¡Ö¸Áî×ÖÖĞ¸÷¸ö×Ö¶ÎµÄĞÅÏ¢
 //    wire [5 :0] op   = id_inst[31:26];
 //    wire [5 :0] func = id_inst[5 : 0];
 //    wire [4 :0] rd   = id_inst[15:11];
@@ -74,28 +73,24 @@ module id_stage(
 //    wire [4 :0] rt   = id_inst[20:16];
 //    wire [4 :0] sa   = id_inst[10: 6];
 //    wire [15:0] imm  = id_inst[15: 0]; 
-    //loongarchéœ€è¦æ›´æ”¹æŒ‡ä»¤ä¸­å„ä¸ªå­—æ®µçš„ä¿¡æ¯ï¼Œå’Œmipsä¸å¤ªä¸€æ ·ï¼Œéœ€è¦å®ç°çš„åªæœ‰3Rï¼ŒI12,I20(pcaddu12i,lu12iw)ä¸‰ç§æŒ‡ä»¤
-    wire [5:0] op1 = id_inst[31:26];//å‰6ä½ï¼Œæ“ä½œæ•°1,å¯ä»¥åˆ¤æ–­1RI21-typeï¼Œ2RI16-type
-    wire [3:0] op2 = id_inst[25:22];//å‰10ä½çš„å4ä½ï¼Œæ“ä½œæ•°2ï¼Œå¯ä»¥åˆ¤æ–­2RI12-type
-    wire [6:0] op3 = id_inst[21:15];//å‰17ä½å7ä½ï¼Œå¯ä»¥åˆ¤æ–­3R-type
-    //wire [6:0] oplui = id_inst[31:25];//å‰7ä½ï¼Œç”¨æ¥åˆ¤æ–­luiå’Œpcaddu12iï¼Œä½†æ˜¯ç¬¬ä¸ƒä½éƒ½æ˜¯0ï¼Œæ‰€ä»¥æ ¹æ®å‰å…­ä½æ¥åˆ¤æ–­å°±å¤Ÿäº†
+    //loongarchĞèÒª¸ü¸ÄÖ¸ÁîÖĞ¸÷¸ö×Ö¶ÎµÄĞÅÏ¢£¬ºÍmips²»Ì«Ò»Ñù£¬ĞèÒªÊµÏÖµÄÖ»ÓĞ3R£¬I12,I20ÈıÖÖÖ¸Áî
+    wire [5:0] op1 = id_inst[31:26];//Ç°6Î»£¬²Ù×÷Êı1,¿ÉÒÔÅĞ¶Ï1RI21-type£¬2RI16-type
+    wire [3:0] op2 = id_inst[25:22];//Ç°10Î»µÄºó4Î»£¬²Ù×÷Êı2£¬¿ÉÒÔÅĞ¶Ï2RI12-type
+    wire [6:0] op3 = id_inst[21:15];//Ç°17Î»ºó7Î»£¬¿ÉÒÔÅĞ¶Ï3R-type
+    //wire [6:0] oplui = id_inst[31:25];//Ç°7Î»£¬ÓÃÀ´ÅĞ¶ÏluiºÍpcaddu12i£¬µ«ÊÇµÚÆßÎ»¶¼ÊÇ0£¬ËùÒÔ¸ù¾İÇ°ÁùÎ»À´ÅĞ¶Ï¾Í¹»ÁË
     wire [4:0] rd = id_inst[4:0];
     wire [4:0] rj = id_inst[9:5];
     wire [4:0] rk = id_inst[14:10];
-    wire [11:0] imm1 = id_inst[21:10];//I12çš„é‚£å‡ ä¸ªæ•°
-    wire [19:0] imm2 = id_inst[24:5];//I20çš„ä¸¤ä¸ªæ•°ï¼ˆlu12iwå’Œpcaddu12iï¼‰
+    wire [11:0] imm1 = id_inst[21:10];//I12µÄÄÇ¼¸¸öÊı
+    wire [19:0] imm2 = id_inst[24:5];//I20µÄÁ½¸öÊı£¨lu12iwºÍpcaddu12i£©
     wire [15:0] imm3 = id_inst[25:10]; //I16(beq\bne\bgeu)
     
-    /*-------------------- ç¬¬ä¸€çº§è¯‘ç é€»è¾‘ï¼šç¡®å®šå½“å‰éœ€è¦è¯‘ç çš„æŒ‡ä»¤ --------------------*/
+    /*-------------------- µÚÒ»¼¶ÒëÂëÂß¼­£ºÈ·¶¨µ±Ç°ĞèÒªÒëÂëµÄÖ¸Áî --------------------*/
 //    wire inst_reg  = ~|op;
 //    wire inst_and  = inst_reg& func[5]&~func[4]&~func[3]& func[2]&~func[1]&~func[0];
-
-    wire inst_reg1 = ~|op1;//åªæœ‰op1å…¨0çš„æ—¶å€™ï¼Œinst_reg1æ‰æ˜¯1ï¼Œä¹Ÿå°±æ˜¯è¯´reg1æ˜¯ç”¨æ¥åˆ¤æ–­å‰6ä½å…¨0çš„æ“ä½œç çš„
-    
-    wire inst_reg2 = ~|op2;//å‰10ä½å4ä½å…¨0ï¼Œinst_reg2æ‰èƒ½æ˜¯1
-    
-    wire inst_reg3 = op1[1] & op1[3] & ~op1[0] & ~op1[2] & ~op1[4] & ~op1[5];//stå’ŒldæŒ‡ä»¤å‰6ä½æ˜¯6'b001010ï¼Œ1ã€3ä½æ˜¯1ï¼Œå…¶ä»–éƒ½æ˜¯0ï¼Œreg3æ˜¯1è¯´æ˜æ˜¯è¿™å››æ¡æŒ‡ä»¤
-
+    wire inst_reg1 = ~|op1;//Ö»ÓĞop1È«0µÄÊ±ºò£¬inst_reg1²ÅÊÇ1£¬Ò²¾ÍÊÇËµreg1ÊÇÓÃÀ´ÅĞ¶ÏÇ°6Î»È«0µÄ²Ù×÷ÂëµÄ
+    wire inst_reg2 = ~|op2;//Ç°10Î»ºó4Î»È«0£¬inst_reg2²ÅÄÜÊÇ1
+    wire inst_reg3 = op1[1] & op1[3] & ~op1[0] & ~op1[2] & ~op1[4] & ~op1[5];//stºÍldÖ¸ÁîÇ°6Î»ÊÇ6'b001010£¬1¡¢3Î»ÊÇ1£¬ÆäËû¶¼ÊÇ0£¬reg3ÊÇ1ËµÃ÷ÊÇÕâËÄÌõÖ¸Áî
 //addi.w: 000000 1010   i12
     wire addi_w = inst_reg1 & ~op2[0] & op2[1] & ~op2[2] & op2[3];
 //add.w:  000000 0000 010 0000   3r
@@ -130,23 +125,21 @@ module id_stage(
     wire bne = op1[0] & op1[1] & op1[2] & ~op1[3] & op1[4] & ~op1[5];
 //bgeu: 01 1011  i16
     wire bgeu = op1[0] & op1[1] & ~op1[2] & op1[3] & op1[4] & ~op1[5];
+
+   
     /*------------------------------------------------------------------------------*/
 
-
-
-
-
-    /*-------------------- ç¬¬äºŒçº§è¯‘ç é€»è¾‘ï¼šç”Ÿæˆå…·ä½“æ§åˆ¶ä¿¡å· --------------------*/
-    // æ“ä½œç±»å‹alutype
-    //alutypeï¼š0ä½æ˜¯ç®—æ•°ï¼Œ1ä½æ˜¯é€»è¾‘ï¼Œ2ä½æ˜¯ç§»ä½
+    /*-------------------- µÚ¶ş¼¶ÒëÂëÂß¼­£ºÉú³É¾ßÌå¿ØÖÆĞÅºÅ --------------------*/
+    // ²Ù×÷ÀàĞÍalutype
+    //alutype£º0Î»ÊÇËãÊı£¬1Î»ÊÇÂß¼­£¬2Î»ÊÇÒÆÎ»
 //    assign id_alutype_o[2] = 1'b0;
 //    assign id_alutype_o[1] = inst_and;
 //    assign id_alutype_o[0] = 1'b0;
     assign id_alutype_o[0] = (addi_w | add_w | pcaddu12i | slti) | (ldb | stb | ldw | stw);
     assign id_alutype_o[1] = (andi | ori | lu12iw | inst_or | inst_xor);
     assign id_alutype_o[2] = sraw;
-    //è®¿å­˜æŒ‡ä»¤æš‚æ—¶æåœ¨ç®—æ•°è¿ç®—ä¸­
-    // å†…éƒ¨æ“ä½œç aluop
+    //·Ã´æÖ¸ÁîÔİÊ±¸éÔÚËãÊıÔËËãÖĞ
+    // ÄÚ²¿²Ù×÷Âëaluop
 //    assign id_aluop_o[7]   = 1'b0;
 //    assign id_aluop_o[6]   = 1'b0;
 //    assign id_aluop_o[5]   = 1'b0;
@@ -165,62 +158,69 @@ module id_stage(
     assign id_aluop_o[0]   = addi_w | inst_xor;
 
     
-    // å†™é€šç”¨å¯„å­˜å™¨ä½¿èƒ½ä¿¡å·ï¼Œä¸‹é¢çš„æŒ‡ä»¤ä¸ç”¨å†™å›åˆ°é€šç”¨å¯„å­˜å™¨å †
+    // Ğ´Í¨ÓÃ¼Ä´æÆ÷Ê¹ÄÜĞÅºÅ
+    //assign id_wreg_o       = inst_and;
+    /*always @(*)begin
+    if(id_aluop_o == 8'b00001100 || id_aluop_o == 8'b00000110)begin
+        id_wreg_o <= 0;
+     end
+     else begin
+        id_wreg_o <= 1;
+     end
+     end*/
     wire dest = ~(stb | stw | bne | beq | bgeu);
     assign id_wreg_o = (jtsel2id == 1) ? 0 : ~(stb | stw | bne | beq | bgeu);
     assign id_mreg_o = (jtsel2id == 1) ? 0 :  (ldb | ldw);
-    // è¯»é€šç”¨å¯„å­˜å™¨å †ç«¯å£1ä½¿èƒ½ä¿¡å·
+    // ¶ÁÍ¨ÓÃ¼Ä´æÆ÷¶Ñ¶Ë¿Ú1Ê¹ÄÜĞÅºÅ
     //assign rreg1 = `READ_ENABLE;
     
-    // è¯»é€šç”¨å¯„å­˜å™¨å †è¯»ç«¯å£2ä½¿èƒ½ä¿¡å·
+    // ¶ÁÍ¨ÓÃ¼Ä´æÆ÷¶Ñ¶Á¶Ë¿Ú2Ê¹ÄÜĞÅºÅ
     //assign rreg2 = `READ_ENABLE;
     /*------------------------------------------------------------------------------*/
     
-    // è¯»é€šç”¨å¯„å­˜å™¨å †ç«¯å£1çš„åœ°å€ä¸ºrså­—æ®µï¼Œè¯»ç«¯å£2çš„åœ°å€ä¸ºrtå­—æ®µ
-    // dest = 1æ—¶ra1æ˜¯rdï¼Œ0æ—¶æ˜¯rkï¼Œåªæœ‰stçš„æ—¶å€™destä¸º1
+    // ¶ÁÍ¨ÓÃ¼Ä´æÆ÷¶Ñ¶Ë¿Ú1µÄµØÖ·Îªrs×Ö¶Î£¬¶Á¶Ë¿Ú2µÄµØÖ·Îªrt×Ö¶Î
+    // dest = 1Ê±ra1ÊÇrd£¬0Ê±ÊÇrk£¬Ö»ÓĞstµÄÊ±ºòdestÎª1
     //assign dest = stb | stw;
-
-    // è·å¾—å¾…å†™å…¥ç›®çš„å¯„å­˜å™¨çš„åœ°å€ï¼ˆrkæˆ–rdï¼‰ï¼Œè¦å†™å›å°±æ”¾rkï¼Œä¸å†™å›å°±æ”¾rd
+    // »ñµÃ´ıĞ´ÈëÄ¿µÄ¼Ä´æÆ÷µÄµØÖ·£¨rk»òrd£©
     assign ra1   =  dest ? rk : rd;
-    
-    //ra2æ˜¯rj
     assign ra2   =  rj;
     assign id_wa_o  = (jtsel2id == 1)? 5'b00000 :rd;
+    /*assign rd1 = regs[ra1];
+    assign rd2 = regs[ra2];*/
     
-    //forward1ç”¨æ¥åˆ¤æ–­æ˜¯ä»å“ªä¼ å›æ¥çš„ä¿¡å·ï¼Œexeæ˜¯01ï¼Œmemæ˜¯10ï¼Œå¦åˆ™å°±æ˜¯00                                        
+    //forward1ÓÃÀ´ÅĞ¶ÏÊÇ´ÓÄÄ´«»ØÀ´µÄĞÅºÅ£¬exeÊÇ01£¬memÊÇ10£¬·ñÔò¾ÍÊÇ00                                        
     wire [1:0] forward1 = (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == rd) ? 2'b01:
                            (mem2id_wreg == `WRITE_ENABLE && mem2id_wa == rd) ? 2'b10 : 2'b00;
     wire [1:0] forward2 = (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == rk) ? 2'b01:
                            (mem2id_wreg == `WRITE_ENABLE && mem2id_wa == rk) ? 2'b10 : 2'b00;
     wire [1:0] forward3 = (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == rj) ? 2'b01:
                            (mem2id_wreg == `WRITE_ENABLE && mem2id_wa == rj) ? 2'b10 : 2'b00;
-    //assign id_din_o = rd1;//ä¸æ”¯æŒå®šå‘å‰æ¨çš„å†™æ³•ï¼Œå®šå‘å‰æ¨éœ€è¦æ ¹æ®forwardåˆ¤æ–­æ˜¯å¦éœ€è¦å®šå‘å‰æ¨
+    //assign id_din_o = rd1;//²»Ö§³Ö¶¨ÏòÇ°ÍÆµÄĞ´·¨£¬¶¨ÏòÇ°ÍÆĞèÒª¸ù¾İforwardÅĞ¶ÏÊÇ·ñĞèÒª¶¨ÏòÇ°ÍÆ
     assign id_din_o = (forward1 == 2'b01 || forward2 == 2'b01) ? exe2id_wd :
                       (forward1 == 2'b10 || forward2 == 2'b10) ? (id_mreg_o == 1 ? mem2id_wd2 : mem2id_wd1) :
                       (forward1 == 2'b00 && forward2 == 2'b00) ? rd1 : `ZERO_WORD;
-
-    //è·å¾—ç›¸å…³ä½¿èƒ½ä¿¡å·
+    
+    //»ñµÃÏà¹ØÊ¹ÄÜĞÅºÅ
     wire immsel1 = addi_w | andi | ori | slti | ldb | stb | ldw | stw;
     wire immsel2 = pcaddu12i | lu12iw;
     wire sext = addi_w | slti | ldb | stb | ldw | stw;
     //assign upper = pcaddu12i | lu12iw;
     //assign immsel = addi_w | andi | ori | ldb | stb | ldw | stw | pcaddu12i | lu12iw;
     
-   //å¤„ç†ç«‹å³æ•°
-    wire [31:0] imm1_temp1 = {20'b0,imm1[11:0]}; // i12çš„0æ‰©å±•
-    wire [31:0] imm1_temp2 = {{20{imm1[11]}},imm1[11:0]}; //i12çš„ç¬¦å·æ‰©å±•
-    wire [31:0] imm2_1 = {imm2,12'b0}; //imm2æ˜¯I20ï¼Œpcaddu12iå’Œlu12iwçš„ç«‹å³æ•°
-    wire [31:0] imm1_1 = sext ? imm1_temp2 : imm1_temp1;//å‘½åæœ‰ç‚¹å¥‡æ€ªï¼Œå…¶å®å°±æ˜¯imm1_final
+   //´¦ÀíÁ¢¼´Êı
+    wire [31:0] imm1_temp1 = {20'b0,imm1[11:0]}; // i12µÄ0À©Õ¹
+    wire [31:0] imm1_temp2 = {{20{imm1[11]}},imm1[11:0]}; //i12µÄ·ûºÅÀ©Õ¹
+    wire [31:0] imm2_1 = {imm2,12'b0}; //
+    wire [31:0] imm1_1 = sext ? imm1_temp2 : imm1_temp1;
     
-    // è·å¾—æºæ“ä½œæ•°1ã€‚å¦‚æœimmsel1ä¿¡å·æœ‰æ•ˆåˆ™æŒ‡ä»¤ä¸ºI12
-    assign id_src1_o = (immsel1) ? imm1_1 : id_din_o;
-//                       REMIND: id_din_o = /
+    // »ñµÃÔ´²Ù×÷Êı1¡£Èç¹ûshiftĞÅºÅÓĞĞ§£¬ÔòÔ´²Ù×÷Êı1ÎªÒÆÎ»Î»Êı£»·ñÔòÎª´Ó¶ÁÍ¨ÓÃ¼Ä´æÆ÷¶Ñ¶Ë¿Ú1»ñµÃµÄÊı¾İ
+    assign id_src1_o = (immsel1 ) ? imm1_1 : id_din_o;
 //                       (forward1 == 2'b01 || forward2 == 2'b01) ? exe2id_wd : 
 //                       (forward1 == 2'b10 || forward2 == 2'b10) ? mem2id_wd :
 //                       (forward1 == 2'b00 && forward2 == 2'b00) ? rd1 : `ZERO_WORD;
         
-    // è·å¾—æºæ“ä½œæ•°2ã€‚å¦‚æœimmsel2ä¿¡å·æœ‰æ•ˆï¼Œåˆ™æŒ‡ä»¤ä¸ºI20
-    assign id_src2_o = (immsel2) ? imm2_1 : 
+    // »ñµÃÔ´²Ù×÷Êı2¡£Èç¹ûimmselĞÅºÅÓĞĞ§£¬ÔòÔ´²Ù×÷Êı1ÎªÁ¢¼´Êı£»·ñÔòÎª´Ó¶ÁÍ¨ÓÃ¼Ä´æÆ÷¶Ñ¶Ë¿Ú2»ñµÃµÄÊı¾İ
+    assign id_src2_o = (immsel2 ) ? imm2_1 : 
                        (forward3 == 2'b01) ? exe2id_wd :
                        (forward3 == 2'b10) ? (id_mreg_o == 1 ? mem2id_wd2 : mem2id_wd1) :
                        (forward3 == 2'b00) ? rd2 : `ZERO_WORD;
@@ -229,15 +229,15 @@ module id_stage(
     assign debug_id_src2_o = id_src2_o;
     assign debug_imm1 = imm1;
     assign debug_imm2 = imm2;
-    assign debug_wb_pc = id_debug_wb_pc;    // ä¸Šæ¿æµ‹è¯•æ—¶åŠ¡å¿…åˆ é™¤è¯¥è¯­å¥     
+    assign debug_wb_pc = id_debug_wb_pc;    // ÉÏ°å²âÊÔÊ±Îñ±ØÉ¾³ı¸ÃÓï¾ä     
     
-    // è·å¾—è½¬ç§»åœ°å€
+    // »ñµÃ×ªÒÆµØÖ·
     assign jump_addr = id_pc_i + 4 + {{14{imm3[15]}},imm3,2'b0} ; 
-    // è·å¾—è·³è½¬ä½¿èƒ½ä¿¡å·
+    // »ñµÃÌø×ªÊ¹ÄÜĞÅºÅ
     assign jtsel = (beq) ? (id_src1_o == id_src2_o) :
                    (bne) ? (id_src1_o != id_src2_o) : 
                    (bgeu) ? (id_src1_o <=  id_src2_o):1'b0;
-    //æµæ°´çº¿æš‚åœ               
+                   
     assign stallreg_id = (((exe2id_wreg == `WRITE_ENABLE && exe2id_wa == ra1 ) || 
                          (exe2id_wreg == `WRITE_ENABLE && exe2id_wa == ra2 )) && (exe2id_mreg == `TRUE_V)) ? `STOP : 
                          (((mem2id_wreg == `WRITE_ENABLE && mem2id_wa == ra1 ) || 

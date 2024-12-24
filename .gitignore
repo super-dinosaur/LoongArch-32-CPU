@@ -2,7 +2,7 @@ SoC/
 TEMU/
 *.coe
 .vscode
-
+nearly
 # 例外：不忽略 CPU/MiniMIPS32.srcs/sources_1/new 目录及其内容
 /CPU/MiniMIPS32.cache/
 /CPU/MiniMIPS32.hw/

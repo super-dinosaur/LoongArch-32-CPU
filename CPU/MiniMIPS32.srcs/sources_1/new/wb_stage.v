@@ -1,8 +1,7 @@
 `include "defines.v"
-
 module wb_stage(
 
-    // 浠庤瀛橀樁娈佃幏寰楃殑淇℃伅
+    // 从访存阶段获得的信息
 	input  wire [`REG_ADDR_BUS  ] wb_wa_i,
 	input  wire                   wb_wreg_i,
 	input  wire [`REG_BUS       ] wb_dreg_i,
@@ -10,26 +9,26 @@ module wb_stage(
 	input  wire                   wb_mreg_i,
     input  wire [`BSEL_BUS      ] wb_dre_i,
     
-    input  wire [`WORD_BUS      ] dm,//浠庢暟鎹瓨鍌ㄥ櫒璇诲嚭鐨勬暟鎹甽db鍜宭dw
+    input  wire [`WORD_BUS      ] dm,//从数据存储器读出的数据ldb和ldw
     
-	input  wire [`INST_ADDR_BUS]  wb_debug_wb_pc,  // 渚涜皟璇曚娇鐢ㄧ殑PC鍊硷紝涓婃澘娴嬭瘯鏃跺姟蹇呭垹闄よ淇″彿
+	input  wire [`INST_ADDR_BUS]  wb_debug_wb_pc,  // 供调试使用的PC值，上板测试时务必删除该信号
 
-    // 鍐欏洖鐩殑瀵勫瓨鍣ㄧ殑鏁版嵁
+    // 写回目的寄存器的数据
     output wire [`REG_ADDR_BUS  ] wb_wa_o,
 	output wire                   wb_wreg_o,
     output wire [`WORD_BUS      ] wb_wd_o,
     
-    output wire [`INST_ADDR_BUS]  debug_wb_pc,       // 渚涜皟璇曚娇鐢ㄧ殑PC鍊硷紝涓婃澘娴嬭瘯鏃跺姟蹇呭垹闄よ淇″彿
-    output wire                   debug_wb_rf_wen,   // 渚涜皟璇曚娇鐢ㄧ殑PC鍊硷紝涓婃澘娴嬭瘯鏃跺姟蹇呭垹闄よ淇″彿
-    output wire [`REG_ADDR_BUS  ] debug_wb_rf_wnum,  // 渚涜皟璇曚娇鐢ㄧ殑PC鍊硷紝涓婃澘娴嬭瘯鏃跺姟蹇呭垹闄よ淇″彿
-    output wire [`WORD_BUS      ] debug_wb_rf_wdata  // 渚涜皟璇曚娇鐢ㄧ殑PC鍊硷紝涓婃澘娴嬭瘯鏃跺姟蹇呭垹闄よ淇″彿
+    output wire [`INST_ADDR_BUS]  debug_wb_pc,       // 供调试使用的PC值，上板测试时务必删除该信号
+    output wire                   debug_wb_rf_wen,   // 供调试使用的PC值，上板测试时务必删除该信号
+    output wire [`REG_ADDR_BUS  ] debug_wb_rf_wnum,  // 供调试使用的PC值，上板测试时务必删除该信号
+    output wire [`WORD_BUS      ] debug_wb_rf_wdata  // 供调试使用的PC值，上板测试时务必删除该信号
     );
 
     assign wb_wa_o      = wb_wa_i;
     assign wb_wreg_o    = wb_wreg_i;
     //assign wb_wd_o      = wb_dreg_i;
     
-    //load鎸囦护
+    //load指令
     wire [`WORD_BUS] data = (wb_dre_i == 4'b1111     ) ? {dm[7:0], dm[15:8], dm[23:16], dm[31:24]} :
                              (wb_dre_i == 4'b1000     ) ? {{24{dm[31]}}, dm[31:24]} :
                              (wb_dre_i == 4'b0100     ) ? {{24{dm[23]}}, dm[23:16]} :
@@ -38,8 +37,8 @@ module wb_stage(
                              
     assign wb_wd_o = (wb_mreg_i == `MREG_ENABLE) ? data : wb_dreg_i;
     
-    assign debug_wb_pc         = wb_debug_wb_pc;    // 涓婃澘娴嬭瘯鏃跺姟蹇呭垹闄よ璇彞
-    assign debug_wb_rf_wen     = wb_wreg_o;         // 涓婃澘娴嬭瘯鏃跺姟蹇呭垹闄よ璇彞 
-    assign debug_wb_rf_wnum    = wb_wa_o;           // 涓婃澘娴嬭瘯鏃跺姟蹇呭垹闄よ璇彞
-    assign debug_wb_rf_wdata   = wb_wd_o;         // 涓婃澘娴嬭瘯鏃跺姟蹇呭垹闄よ璇彞 
+    assign debug_wb_pc         = wb_debug_wb_pc;    // 上板测试时务必删除该语句
+    assign debug_wb_rf_wen     = wb_wreg_o;         // 上板测试时务必删除该语句 
+    assign debug_wb_rf_wnum    = wb_wa_o;           // 上板测试时务必删除该语句
+    assign debug_wb_rf_wdata   = wb_wd_o;         // 上板测试时务必删除该语句 
 endmodule
