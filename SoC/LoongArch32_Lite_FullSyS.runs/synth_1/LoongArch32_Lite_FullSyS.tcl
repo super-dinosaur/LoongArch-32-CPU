@@ -17,65 +17,30 @@ proc create_report { reportName command } {
     send_msg_id runtcl-5 warning "$msg"
   }
 }
-set_param chipscope.maxJobs 4
+set_param chipscope.maxJobs 1
 create_project -in_memory -part xc7a35tftg256-1
 
 set_param project.singleFileAddWarning.threshold 0
 set_param project.compositeFile.enableAutoGeneration 0
 set_param synth.vivado.isSynthRun true
 set_msg_config -source 4 -id {IP_Flow 19-2162} -severity warning -new_severity info
-set_property webtalk.parent_dir E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.cache/wt [current_project]
-set_property parent.project_path E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.xpr [current_project]
-set_property XPM_LIBRARIES {XPM_CDC XPM_MEMORY} [current_project]
+set_property webtalk.parent_dir D:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.cache/wt [current_project]
+set_property parent.project_path D:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.xpr [current_project]
+set_property XPM_LIBRARIES XPM_CDC [current_project]
 set_property default_lib xil_defaultlib [current_project]
 set_property target_language Verilog [current_project]
-set_property ip_output_repo e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.cache/ip [current_project]
+set_property ip_output_repo d:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.cache/ip [current_project]
 set_property ip_cache_permissions {read write} [current_project]
-add_files E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/inst_rom.coe
-add_files E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/data_ram_24.coe
-add_files E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/finaltest_inst.coe
-add_files E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/finaltest_inst1.coe
-add_files E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/finaltest_inst2.coe
-add_files E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/finaltest_inst3.coe
-add_files E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/data_ram_32.coe
-add_files E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/myself_inst.coe
-add_files e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/inst_rom/inst_rom.coe
-add_files e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/data_rom/data_ram_32.coe
-add_files e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/inst_rom/myself_inst.coe
 read_verilog -library xil_defaultlib -sv {
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/async.sv
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/btn_array.sv
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/x7seg.sv
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/LoongArch32_Lite_FullSyS.sv
+  D:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/sources_1/new/async.sv
+  D:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/sources_1/new/btn_array.sv
+  D:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/sources_1/new/x7seg.sv
+  D:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/sources_1/new/LoongArch32_Lite_FullSyS.sv
 }
-read_verilog -library xil_defaultlib {
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/defines.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/ALU.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/DCU.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/MCU.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/MiniMIPS32.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/SCU.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/exe_stage.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/exemem_reg.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/id_stage.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/idexe_reg.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/if_stage.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/ifid_reg.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/mem_stage.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/memwb_reg.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/regfile.v
-  E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/new/wb_stage.v
-}
-read_ip -quiet e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/data_ram_1/data_ram.xci
-set_property used_in_implementation false [get_files -all e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/data_ram_1/data_ram_ooc.xdc]
-
-read_ip -quiet E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/clk_sync/clk_sync.xci
-set_property used_in_implementation false [get_files -all e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/clk_sync/clk_sync_board.xdc]
-set_property used_in_implementation false [get_files -all e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/clk_sync/clk_sync.xdc]
-set_property used_in_implementation false [get_files -all e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/clk_sync/clk_sync_ooc.xdc]
-
-read_ip -quiet e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/inst_rom_1/inst_rom.xci
-set_property used_in_implementation false [get_files -all e:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/inst_rom_1/inst_rom_ooc.xdc]
+read_ip -quiet d:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/clk_sync/clk_sync.xci
+set_property used_in_implementation false [get_files -all d:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/clk_sync/clk_sync_board.xdc]
+set_property used_in_implementation false [get_files -all d:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/clk_sync/clk_sync.xdc]
+set_property used_in_implementation false [get_files -all d:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/sources_1/ip/clk_sync/clk_sync_ooc.xdc]
 
 # Mark all dcp files as not used in implementation to prevent them from being
 # stitched into the results of this synthesis run. Any black boxes in the
@@ -85,11 +50,9 @@ set_property used_in_implementation false [get_files -all e:/others/jizu-experim
 foreach dcp [get_files -quiet -all -filter file_type=="Design\ Checkpoint"] {
   set_property used_in_implementation false $dcp
 }
-read_xdc E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/constrs_1/new/LoongArch32_Lite_FullSyS.xdc
-set_property used_in_implementation false [get_files E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.srcs/constrs_1/new/LoongArch32_Lite_FullSyS.xdc]
+read_xdc D:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/constrs_1/new/LoongArch32_Lite_FullSyS.xdc
+set_property used_in_implementation false [get_files D:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.srcs/constrs_1/new/LoongArch32_Lite_FullSyS.xdc]
 
-read_xdc dont_touch.xdc
-set_property used_in_implementation false [get_files dont_touch.xdc]
 set_param ips.enableIPCacheLiteLoad 1
 close [open __synthesis_is_running__ w]
 

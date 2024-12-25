@@ -1,8 +1,8 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Tue Dec 24 21:07:18 2024
-| Host         : Blue running 64-bit major release  (build 9200)
+| Date         : Tue Sep  5 14:24:41 2023
+| Host         : LAPTOP-BEASOA6F running 64-bit major release  (build 9200)
 | Command      : report_drc -file LoongArch32_Lite_FullSyS_drc_routed.rpt -pb LoongArch32_Lite_FullSyS_drc_routed.pb -rpx LoongArch32_Lite_FullSyS_drc_routed.rpx
 | Design       : LoongArch32_Lite_FullSyS
 | Device       : xc7a35tftg256-1
@@ -24,12 +24,11 @@ Table of Contents
       Design limits: <entire design considered>
            Ruledeck: default
              Max violations: <unlimited>
-             Violations found: 2
+             Violations found: 1
 +----------+----------+-----------------------------------------------------+------------+
 | Rule     | Severity | Description                                         | Violations |
 +----------+----------+-----------------------------------------------------+------------+
 | CFGBVS-1 | Warning  | Missing CFGBVS and CONFIG_VOLTAGE Design Properties | 1          |
-| PDRC-153 | Warning  | Gated clock check                                   | 1          |
 +----------+----------+-----------------------------------------------------+------------+
 
 2. REPORT DETAILS
@@ -45,11 +44,6 @@ Neither the CFGBVS nor CONFIG_VOLTAGE voltage property is set in the current_des
  #where value2 is the voltage provided to configuration bank 0
 
 Refer to the device configuration user guide for more information.
-Related violations: <none>
-
-PDRC-153#1 Warning
-Gated clock check  
-Net minimips32_0/exemem_reg0/mem_aluop_reg[3]_0[0] is a gated clock net sourced by a combinational pin minimips32_0/exemem_reg0/ce_reg_i_2/O, cell minimips32_0/exemem_reg0/ce_reg_i_2. This is not good design practice and will likely impact performance. For SLICE registers, for example, use the CE pin to control the loading of data.
 Related violations: <none>
 
 

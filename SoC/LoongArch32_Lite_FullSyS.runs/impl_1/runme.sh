@@ -11,9 +11,9 @@ echo "Please update the PATH and LD_LIBRARY_PATH variables below, before executi
 exit
 
 if [ -z "$PATH" ]; then
-  PATH=D:/Xinlinx/Vivado/2019.2/ids_lite/ISE/bin/nt64;D:/Xinlinx/Vivado/2019.2/ids_lite/ISE/lib/nt64:D:/Xinlinx/Vivado/2019.2/bin
+  PATH=D:/Xilinx/Vivado/2019.2/ids_lite/ISE/bin/nt64;D:/Xilinx/Vivado/2019.2/ids_lite/ISE/lib/nt64:D:/Xilinx/Vivado/2019.2/bin
 else
-  PATH=D:/Xinlinx/Vivado/2019.2/ids_lite/ISE/bin/nt64;D:/Xinlinx/Vivado/2019.2/ids_lite/ISE/lib/nt64:D:/Xinlinx/Vivado/2019.2/bin:$PATH
+  PATH=D:/Xilinx/Vivado/2019.2/ids_lite/ISE/bin/nt64;D:/Xilinx/Vivado/2019.2/ids_lite/ISE/lib/nt64:D:/Xilinx/Vivado/2019.2/bin:$PATH
 fi
 export PATH
 
@@ -24,7 +24,7 @@ else
 fi
 export LD_LIBRARY_PATH
 
-HD_PWD='E:/others/jizu-experiment-v12.22/loongarch-lite-master/SoC/LoongArch32_Lite_FullSyS.runs/impl_1'
+HD_PWD='D:/Work/vivado_project/LoongArch32_Lite_FullSyS/LoongArch32_Lite_FullSyS.runs/impl_1'
 cd "$HD_PWD"
 
 HD_LOG=runme.log
