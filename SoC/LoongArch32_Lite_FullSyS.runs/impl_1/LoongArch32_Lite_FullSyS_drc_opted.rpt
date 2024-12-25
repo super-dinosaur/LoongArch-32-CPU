@@ -1,8 +1,8 @@
 Copyright 1986-2019 Xilinx, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2019.2 (win64) Build 2708876 Wed Nov  6 21:40:23 MST 2019
-| Date         : Tue Sep  5 14:24:02 2023
-| Host         : LAPTOP-BEASOA6F running 64-bit major release  (build 9200)
+| Date         : Tue Dec 24 21:06:52 2024
+| Host         : Blue running 64-bit major release  (build 9200)
 | Command      : report_drc -file LoongArch32_Lite_FullSyS_drc_opted.rpt -pb LoongArch32_Lite_FullSyS_drc_opted.pb -rpx LoongArch32_Lite_FullSyS_drc_opted.rpx
 | Design       : LoongArch32_Lite_FullSyS
 | Device       : xc7a35tftg256-1
